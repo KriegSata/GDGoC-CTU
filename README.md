@@ -13,3 +13,5 @@ Three.js 0.181.2 is pinned and served locally in `dist/vendor`, with its MIT lic
 Typography uses the locally served Space Grotesk variable font. Its SIL Open Font License is included in `dist/assets/fonts/OFL.txt`.
 
 Run the interaction and asset checks with `node check.mjs`.
+
+Browser regressions use Playwright: `node qa/browser-3d.cjs`. Set `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` when using an existing Playwright/browser installation. These checks include mouse, keyboard, and touch interaction with automatic motion disabled and reduced motion enabled.

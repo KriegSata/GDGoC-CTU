@@ -2,4 +2,5 @@ node_modules/
 .sites-runtime/
 .sites-checkout/
 *.tar.gz
-qa/
+qa/*
+!qa/browser-3d.cjs
