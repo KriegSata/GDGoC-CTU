@@ -9,6 +9,7 @@ let frame = 0;
 function renderScroll() {
   frame = 0;
   root.style.setProperty('--scroll', Math.min(1, Math.max(0, window.scrollY / Math.max(1, stage.offsetHeight))));
+  root.style.setProperty('--page-scroll', Math.min(1, Math.max(0, window.scrollY / Math.max(1, root.scrollHeight - window.innerHeight))));
 }
 
 function setMotion(enabled) {
@@ -29,13 +30,12 @@ motionPreference.addEventListener('change', () => setMotion(!motionPreference.ma
 window.addEventListener('scroll', () => {
   if (motionEnabled && !frame) frame = window.requestAnimationFrame(renderScroll);
 }, { passive: true });
-stage.addEventListener('pointermove', event => {
+window.addEventListener('pointermove', event => {
   if (!motionEnabled || !pointerPreference.matches) return;
-  const bounds = stage.getBoundingClientRect();
-  root.style.setProperty('--px', Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1)));
-  root.style.setProperty('--py', Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1)));
+  root.style.setProperty('--px', Math.max(-1, Math.min(1, event.clientX / Math.max(1, window.innerWidth) * 2 - 1)));
+  root.style.setProperty('--py', Math.max(-1, Math.min(1, event.clientY / Math.max(1, window.innerHeight) * 2 - 1)));
 });
-stage.addEventListener('pointerleave', () => {
+window.addEventListener('blur', () => {
   root.style.setProperty('--px', '0');
   root.style.setProperty('--py', '0');
 });

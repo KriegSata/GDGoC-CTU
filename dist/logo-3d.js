@@ -66,6 +66,43 @@ try {
   let motionEnabled = !document.body.classList.contains('motion-off');
   let elapsed = 0;
   let lastTime = 0;
+  let drag = null;
+  const rotationOffset = { x: 0, y: 0 };
+
+  canvas.addEventListener('pointerdown', event => {
+    if (drag || !motionEnabled || contextLost || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+    container.classList.add('is-dragging');
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    rotationOffset.y += (event.clientX - drag.x) * .008;
+    rotationOffset.x = THREE.MathUtils.clamp(rotationOffset.x + (event.clientY - drag.y) * .008, -.9, .9);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  function endDrag(event) {
+    if (drag && event && event.pointerId !== drag.id) return;
+    if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+    drag = null;
+    container.classList.remove('is-dragging');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+  canvas.addEventListener('keydown', event => {
+    if (!motionEnabled) return;
+    switch (event.key) {
+      case 'ArrowLeft': rotationOffset.y -= .2; break;
+      case 'ArrowRight': rotationOffset.y += .2; break;
+      case 'ArrowUp': rotationOffset.x = Math.max(-.9, rotationOffset.x - .15); break;
+      case 'ArrowDown': rotationOffset.x = Math.min(.9, rotationOffset.x + .15); break;
+      case 'Home': rotationOffset.x = rotationOffset.y = 0; break;
+      default: return;
+    }
+    event.preventDefault();
+  });
 
   function draw(time = 0) {
     frame = 0;
@@ -73,17 +110,18 @@ try {
     const running = motionEnabled && visible && !document.hidden;
     if (running && lastTime) elapsed += Math.min((time - lastTime) / 1000, .05);
     lastTime = running ? time : 0;
-    const x = motionEnabled ? Number(root.style.getPropertyValue('--px')) || 0 : 0;
-    const y = motionEnabled ? Number(root.style.getPropertyValue('--py')) || 0 : 0;
+    const x = motionEnabled && !drag ? Number(root.style.getPropertyValue('--px')) || 0 : 0;
+    const y = motionEnabled && !drag ? Number(root.style.getPropertyValue('--py')) || 0 : 0;
     const scroll = motionEnabled ? Number(root.style.getPropertyValue('--scroll')) || 0 : 0;
-    const targetX = -.35 + y * .2 + scroll * .2;
-    const targetY = -.22 + x * .38 + scroll * .32;
+    const targetX = THREE.MathUtils.clamp(-.35 + y * .2 + scroll * .2 + (motionEnabled ? rotationOffset.x : 0), -.7, .7);
+    const targetY = -.22 + x * .38 + scroll * .32 + (motionEnabled ? rotationOffset.y : 0);
     logo.rotation.x = running ? THREE.MathUtils.lerp(logo.rotation.x, targetX, .075) : targetX;
     logo.rotation.y = running ? THREE.MathUtils.lerp(logo.rotation.y, targetY, .075) : targetY;
     logo.rotation.z = -.08 + (motionEnabled ? Math.sin(elapsed * .55) * .025 : 0);
     logo.position.y = motionEnabled ? Math.sin(elapsed * 1.1) * .1 : 0;
     renderer.render(scene, camera);
     container.classList.add('webgl-ready');
+    canvas.setAttribute('aria-hidden', 'false');
     if (running) frame = requestAnimationFrame(draw);
   }
 
@@ -92,6 +130,8 @@ try {
     frame = 0;
     lastTime = 0;
     motionEnabled = !document.body.classList.contains('motion-off');
+    canvas.tabIndex = motionEnabled && !contextLost ? 0 : -1;
+    if (!motionEnabled || !visible || document.hidden || contextLost) endDrag();
     if (!disposed && !contextLost && visible && !document.hidden) draw();
   }
 
@@ -117,6 +157,9 @@ try {
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     contextLost = true;
+    endDrag();
+    canvas.tabIndex = -1;
+    canvas.setAttribute('aria-hidden', 'true');
     cancelAnimationFrame(frame);
     container.classList.remove('webgl-ready');
   });

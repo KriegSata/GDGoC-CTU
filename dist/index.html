@@ -29,16 +29,17 @@
       <div class="hero-intro"><span>A community for what comes next.</span><span>Curiosity is our starting point.</span></div>
       <div class="hero-stage">
         <h1 class="hero-title" id="hero-title"><span>Connect</span><span>Build</span><span>Impact</span></h1>
-        <div class="logo-position" role="img" aria-label="3D developer logo with red, blue, green, and yellow inset faces, beveled black edges, and thick black sides">
+        <div class="logo-position" role="group" aria-label="3D developer logo with red, blue, green, and yellow inset faces, beveled black edges, and thick black sides">
           <img class="logo-fallback" src="assets/logo-reference.png" alt="" aria-hidden="true" width="1934" height="1137">
-          <canvas class="logo-canvas" aria-hidden="true"></canvas>
+          <canvas class="logo-canvas" role="img" aria-label="Interactive 3D developer logo" aria-describedby="logo-help" aria-hidden="true" tabindex="-1"></canvas>
+          <span class="visually-hidden" id="logo-help">Drag to rotate the logo. When focused, use the arrow keys to rotate or Home to reset. Vertical touch swipes scroll the page. Turn Motion on to interact.</span>
         </div>
         <div class="orbit orbit-red" aria-hidden="true"></div>
         <div class="orbit orbit-blue" aria-hidden="true"></div>
         <div class="orbit orbit-green" aria-hidden="true"></div>
         <div class="orbit orbit-yellow" aria-hidden="true"></div>
         <span class="stage-note stage-note-left" aria-hidden="true">Different minds.</span>
-        <span class="stage-note stage-note-right" aria-hidden="true">Shared possibilities.</span>
+        <span class="stage-note stage-note-right" aria-hidden="true">Drag to explore.</span>
       </div>
       <div class="hero-bottom">
         <button class="motion-toggle" type="button" aria-pressed="true"><span class="motion-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="motion-label">Motion on</span></button>
