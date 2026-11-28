@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="logo-3d.js" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#connect">Skip to content</a>
@@ -28,15 +29,9 @@
       <div class="hero-intro"><span>A community for what comes next.</span><span>Curiosity is our starting point.</span></div>
       <div class="hero-stage">
         <h1 class="hero-title" id="hero-title"><span>Connect</span><span>Build</span><span>Impact</span></h1>
-        <div class="logo-position">
-          <div class="logo-float">
-            <div class="logo-tilt" role="img" aria-label="Four-color developer logo in red, blue, green, and yellow">
-              <img class="logo-depth" src="assets/logo.svg" alt="" aria-hidden="true" width="828" height="480">
-              <img class="logo-face" src="assets/logo.svg" alt="" aria-hidden="true" width="828" height="480">
-              <span class="logo-sheen" aria-hidden="true"></span>
-            </div>
-          </div>
-          <span class="logo-shadow" aria-hidden="true"></span>
+        <div class="logo-position" role="img" aria-label="3D developer logo with red, blue, green, and yellow inset faces, beveled black edges, and thick black sides">
+          <img class="logo-fallback" src="assets/logo-reference.png" alt="" aria-hidden="true" width="1934" height="1137">
+          <canvas class="logo-canvas" aria-hidden="true"></canvas>
         </div>
         <div class="orbit orbit-red" aria-hidden="true"></div>
         <div class="orbit orbit-blue" aria-hidden="true"></div>

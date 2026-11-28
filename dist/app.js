@@ -21,6 +21,7 @@ function setMotion(enabled) {
   root.style.setProperty('--px', '0');
   root.style.setProperty('--py', '0');
   renderScroll();
+  window.dispatchEvent(new Event('motionchange'));
 }
 
 motionButton.addEventListener('click', () => setMotion(!motionEnabled && !motionPreference.matches));
