@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
 import { createLogo } from './logo-model.js';
+import { createAssemblyTransition } from './logo-transition.js';
 
 const container = document.querySelector('.logo-position');
 const canvas = container.querySelector('canvas');
@@ -89,6 +90,7 @@ try {
     return { fractured, intact: part.children.filter(child => child.isMesh) };
   });
   const shardTarget = new THREE.Vector3();
+  const assemblyMix = createAssemblyTransition(parts);
   const pullAnchor = new THREE.Vector3();
   const pullDelta = new THREE.Vector3();
   const hoverError = new THREE.Vector3();
@@ -248,10 +250,13 @@ try {
       camera.updateMatrixWorld();
       raycaster.setFromCamera(pointer, camera);
     }
-    const fracturedVisible = breakTarget === 1 || fractureProgress > .0005 || Math.abs(fractureVelocity) > .005;
+    // Exchange surface coverage while shards are already almost aligned,
+    // instead of replacing their sharp edges with the beveled shell at once.
+    assemblyMix.value = THREE.MathUtils.smootherstep(fractureProgress, .008, .18);
+    const fracturedVisible = assemblyMix.value > 0;
     for (const part of parts) {
       part.fractured.visible = fracturedVisible;
-      part.intact.forEach(mesh => { mesh.visible = !fracturedVisible; });
+      part.intact.forEach(mesh => { mesh.visible = assemblyMix.value < 1; });
     }
     // Find the leading piece from its unpulled pose to avoid hover feedback.
     let nearest = null;

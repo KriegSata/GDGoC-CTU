@@ -107,7 +107,7 @@ const path = require('node:path');
       THREE.Object3D.prototype.updateMatrixWorld = function(...args) {
         const result = update.apply(this, args);
         if (this.children.length === 4 && this.children.every(part => ['red', 'yellow', 'blue', 'green'].includes(part.name))) {
-          window.logoPartsForTest = this.children.flatMap(part => part.getObjectByName('fractures').children.map(shard => ({ name: `${part.name}-${shard.name}`, x: shard.position.x, y: shard.position.y, z: shard.position.z, rx: shard.rotation.x, ry: shard.rotation.y, rz: shard.rotation.z, visible: part.getObjectByName('fractures').visible })));
+          window.logoPartsForTest = this.children.flatMap(part => part.getObjectByName('fractures').children.map(shard => ({ name: `${part.name}-${shard.name}`, x: shard.position.x, y: shard.position.y, z: shard.position.z, rx: shard.rotation.x, ry: shard.rotation.y, rz: shard.rotation.z, visible: part.getObjectByName('fractures').visible, intactVisible: part.children.some(child => child.isMesh && child.visible) })));
         }
         return result;
       };
@@ -151,6 +151,8 @@ const path = require('node:path');
     await page.waitForTimeout(280);
     const settlingParts = await page.evaluate(() => window.logoPartsForTest);
     assert(distanceFromHome(settlingParts) < distanceFromHome(gatheringParts) * .5, 'The shards must smoothly converge toward their assembled positions');
+    await page.waitForFunction(() => window.logoPartsForTest.some(part => part.visible && part.intactVisible), null, { timeout: 1000 });
+    await page.screenshot({ path: 'qa/reattachment-blend.png' });
     await page.waitForTimeout(1000);
     assert.equal(await page.locator('.logo-position.is-broken').count(), 0);
     const returnedParts = await page.evaluate(() => window.logoPartsForTest);
