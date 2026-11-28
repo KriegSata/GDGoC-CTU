@@ -110,6 +110,8 @@ const path = require('node:path');
         return result;
       };
     });
+    await page.mouse.move(sceneBox.x + 2, sceneBox.y + 2);
+    await page.mouse.move(10, 10);
     await page.waitForFunction(() => window.logoPartsForTest);
     const restParts = await page.evaluate(() => window.logoPartsForTest);
     assert(restParts.length >= 24 && restParts.every(part => !part.visible), 'The assembled logo must hide its fracture geometry');
