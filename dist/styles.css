@@ -93,7 +93,7 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
 .mindset-heading { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 3rem; padding-bottom: 2.5rem; }
 .mindset-heading h2 { margin: 1rem 0 0; font-size: clamp(2.5rem, 4.2vw, 4.2rem); line-height: 1.08; letter-spacing: -.06em; font-weight: 500; }
 .mindset-heading > p { justify-self: end; max-width: 330px; margin: 0 0 .2rem; color: var(--muted); font-size: 1.125rem; line-height: 1.65; }
-.mindset-row { --accent: var(--blue); display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 3rem; padding: 3rem; margin-bottom: 1rem; background: #fffffff2; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); }
+.mindset-row { --accent: var(--blue); display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 3rem; padding: 3rem; margin-bottom: 1rem; background: #fffffff2; border: 1px solid var(--line); border-radius: var(--radius); }
 .mindset-row:last-child { margin-bottom: 0; }
 .mindset-row[data-color=red] { --accent: var(--red); }
 .mindset-row[data-color=green] { --accent: var(--green); }
