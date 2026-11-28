@@ -63,6 +63,7 @@ try {
   const velocity = new THREE.Vector2();
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2(10, 10);
+  let pointerActive = false;
   const hoverBounds = new THREE.Box3().setFromObject(logo).expandByScalar(.95);
   const localRay = new THREE.Ray();
   const inverseLogo = new THREE.Matrix4();
@@ -79,7 +80,7 @@ try {
         Math.sin(index * 1.3) * 1.05,
       ).applyQuaternion(inverseRotation);
       fragments.push({
-        shard, home: shard.position.clone(), scatter,
+        shard, home: shard.position.clone(), scatter, hoverOffset: new THREE.Vector3(),
         delay: ((index * 11) % 7) * .018,
         spin: new THREE.Vector3(Math.sin(index * 1.8) * 1.6, Math.cos(index * 2.2) * 1.65, Math.sin(index * .7) * 1.2),
       });
@@ -87,6 +88,9 @@ try {
     return { fractured, intact: part.children.filter(child => child.isMesh) };
   });
   const shardTarget = new THREE.Vector3();
+  const worldShard = new THREE.Vector3();
+  const cursorOnDepth = new THREE.Vector3();
+  const hoverTarget = new THREE.Vector3();
   let fractureProgress = 0;
   let fractureVelocity = 0;
   let hovered = null;
@@ -111,6 +115,7 @@ try {
     container.classList.toggle('is-expanded', value);
   }
   function clearHover() {
+    pointerActive = false;
     hovered = null;
     hoverBroken = false;
     container.classList.remove('is-hovering', 'is-broken');
@@ -135,6 +140,7 @@ try {
   });
   canvas.addEventListener('pointermove', event => {
     if (!drag) {
+      pointerActive = event.pointerType !== 'touch';
       hovered = event.pointerType !== 'touch' ? pick(event) : null;
       // Keep a stable hover area as pieces move away from the cursor.
       localRay.copy(raycaster.ray).applyMatrix4(inverseLogo.copy(logo.matrixWorld).invert());
@@ -144,6 +150,7 @@ try {
       return;
     }
     if (drag.id !== event.pointerId) return;
+    pointerActive = false;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     const now = performance.now();
@@ -229,6 +236,12 @@ try {
     logo.rotation.z = -.08 + Math.sin(elapsed * .55) * .025;
     logo.position.x = x * .18;
     logo.position.y = Math.sin(elapsed * 1.1) * .1 - y * .12 - scroll * .25;
+    const followPointer = pointerActive && !drag && (hoverBroken || expanded);
+    if (followPointer) {
+      logo.updateMatrixWorld(true);
+      camera.updateMatrixWorld();
+      raycaster.setFromCamera(pointer, camera);
+    }
     const fracturedVisible = breakTarget === 1 || fractureProgress > .0005 || Math.abs(fractureVelocity) > .005;
     for (const part of parts) {
       part.fractured.visible = fracturedVisible;
@@ -242,6 +255,20 @@ try {
       shardTarget.copy(home).addScaledVector(scatter, progress);
       shardTarget.z += Math.sin(Math.PI * progress) * .18 * Math.sin(index * 1.7);
       shardTarget.z += Math.sin(elapsed * .8 + index) * .045 * progress;
+      hoverTarget.set(0, 0, 0);
+      if (followPointer) {
+        // Measure proximity at each shard's depth, so the raised area follows
+        // the cursor even as the logo rotates. Nearby pieces lift and lean in.
+        worldShard.copy(shardTarget).applyMatrix4(shard.parent.matrixWorld);
+        raycaster.ray.closestPointToPoint(worldShard, cursorOnDepth);
+        const influence = 1 - THREE.MathUtils.smoothstep(worldShard.distanceTo(cursorOnDepth), 0, 1.55);
+        hoverTarget.copy(cursorOnDepth).sub(worldShard).multiplyScalar(.24 * influence);
+        hoverTarget.addScaledVector(raycaster.ray.direction, -.5 * influence);
+        hoverTarget.add(worldShard);
+        shard.parent.worldToLocal(hoverTarget).sub(shardTarget);
+      }
+      item.hoverOffset.lerp(hoverTarget, running ? 1 - Math.exp(-12 * dt) : 1);
+      shardTarget.addScaledVector(item.hoverOffset, progress);
       shard.position.copy(shardTarget);
       shard.rotation.set(spin.x * progress, spin.y * progress, spin.z * progress);
       if (!fracturedVisible) { shard.position.copy(home); shard.rotation.set(0, 0, 0); }
