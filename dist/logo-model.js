@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
+import { createFractures } from './logo-fracture.js';
 
 function capsule(length, radius) {
   const shape = new THREE.Shape();
@@ -45,6 +46,13 @@ export function createLogo() {
     rim.color.lerp(new THREE.Color('white'), .14);
     rim.roughness = .23;
     const groove = new THREE.MeshStandardMaterial({ color: new THREE.Color(piece.color).multiplyScalar(.3), roughness: .4 });
+    const cutMaterial = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(piece.color).multiplyScalar(.65), roughness: .24, metalness: .12, clearcoat: .65, clearcoatRoughness: .2, envMapIntensity: .55 });
+    const layers = [
+      { name: 'body', shape: bodyGeometry.parameters.shapes, material: black, fractureMaterial: cutMaterial, depth: .85, z: -.85 },
+      { name: 'rim', shape: rimGeometry.parameters.shapes, material: rim, depth: .035, z: .065 },
+      { name: 'groove', shape: grooveGeometry.parameters.shapes, material: groove, depth: .012, z: .105 },
+      { name: 'face', shape: faceGeometry.parameters.shapes, material, depth: .018, z: .12 },
+    ];
     for (const [name, geometry, surface, z] of [
       ['body', bodyGeometry, black, -.85],
       ['rim', rimGeometry, rim, .065],
@@ -56,6 +64,7 @@ export function createLogo() {
       mesh.position.z = z;
       group.add(mesh);
     }
+    group.add(createFractures(layers));
     logo.add(group);
   }
   return logo;

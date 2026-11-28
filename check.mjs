@@ -35,17 +35,30 @@ handlers.pointermove({ clientX: 0, clientY: 0 });
 assert.equal(style.get('--px'), '0', 'Touch devices must not tilt');
 const THREE = await import('./dist/vendor/three.module.min.js');
 const { createLogo } = await import('./dist/logo-model.js');
+const { partitionShape } = await import('./dist/logo-fracture.js');
 const logo = createLogo();
 assert.equal(logo.children.length, 4);
 assert.deepEqual(logo.children.map(piece => piece.name), ['red', 'yellow', 'blue', 'green']);
 const geometries = new Set();
+const intactGeometries = new Set(logo.children.flatMap(part => part.children.filter(child => child.isMesh).map(mesh => mesh.geometry)));
+assert.equal(intactGeometries.size, 4, 'Reuse the four intact surface geometries');
+const shards = logo.children.flatMap(part => part.getObjectByName('fractures').children);
+assert(shards.length >= 24, 'The mark must fracture into many shards, not just separate its four colors');
+assert(shards.every(shard => shard.userData.isShard && shard.children.length === 4), 'Every shard must preserve the body and three colored face layers');
 logo.traverse(mesh => {
   if (!mesh.isMesh) return;
   geometries.add(mesh.geometry);
   if (mesh.name.endsWith('-body')) assert.equal(mesh.geometry.parameters.options.depth, .85);
   if (mesh.name.endsWith('-face')) assert(mesh.material.isMeshPhysicalMaterial);
 });
-assert.equal(geometries.size, 4, 'Reuse geometry across the four pieces');
+for (const geometry of intactGeometries) {
+  const shape = geometry.parameters.shapes;
+  const outlineArea = Math.abs(THREE.ShapeUtils.area(shape.getPoints(24)));
+  const cells = partitionShape(shape);
+  assert(cells.every(cell => cell.length >= 3), 'Every fracture cell must be a polygon');
+  const fracturedArea = cells.reduce((area, cell) => area + Math.abs(THREE.ShapeUtils.area(cell)), 0);
+  assert(Math.abs(fracturedArea - outlineArea) < 1e-6, 'Fracture cells must partition the full logo surface without missing area or overlap');
+}
 for (const geometry of geometries) {
   assert.equal(geometry.type, 'ExtrudeGeometry');
   geometry.computeBoundingBox();
@@ -57,4 +70,4 @@ logo.updateMatrixWorld(true);
 const bounds = new THREE.Box3().setFromObject(logo);
 assert(bounds.max.x - bounds.min.x > 6, 'Preserve the full developer mark');
 assert(bounds.max.z - bounds.min.z > 1.2, 'Preserve the increased sidewall thickness and inset face layers');
-console.log('Passed: assets, navigation, pointer and scroll behavior, and four extruded 3D pieces with valid geometry and physical materials.');
+console.log(`Passed: assets, navigation, pointer and scroll behavior, ${shards.length} layered 3D shards, complete surface partitions, and finite geometry and normals.`);

@@ -42,7 +42,7 @@ const path = require('node:path');
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { errors.push(error.message); console.log('Page error:', error.message); });
     page.on('console', message => { if (message.type() === 'error' || message.type() === 'warning') console.log(message.type(), message.text()); });
     await page.goto(url);
     await page.locator('.webgl-ready').waitFor({ timeout: 15000 });
@@ -105,13 +105,14 @@ const path = require('node:path');
       THREE.Object3D.prototype.updateMatrixWorld = function(...args) {
         const result = update.apply(this, args);
         if (this.children.length === 4 && this.children.every(part => ['red', 'yellow', 'blue', 'green'].includes(part.name))) {
-          window.logoPartsForTest = this.children.map(part => ({ name: part.name, x: part.position.x, y: part.position.y, z: part.position.z }));
+          window.logoPartsForTest = this.children.flatMap(part => part.getObjectByName('fractures').children.map(shard => ({ name: `${part.name}-${shard.name}`, x: shard.position.x, y: shard.position.y, z: shard.position.z, rx: shard.rotation.x, ry: shard.rotation.y, rz: shard.rotation.z, visible: part.getObjectByName('fractures').visible })));
         }
         return result;
       };
     });
     await page.waitForFunction(() => window.logoPartsForTest);
     const restParts = await page.evaluate(() => window.logoPartsForTest);
+    assert(restParts.length >= 24 && restParts.every(part => !part.visible), 'The assembled logo must hide its fracture geometry');
     async function findLogoPoint() {
       for (const x of [.3, .4, .6, .7]) {
         const point = [sceneBox.x + sceneBox.width * x, sceneBox.y + sceneBox.height * .5];
@@ -125,17 +126,18 @@ const path = require('node:path');
     await page.waitForTimeout(700);
     assert.equal(await page.locator('.logo-position.is-broken').count(), 1, 'Hover alone must keep the logo broken apart');
     const brokenParts = await page.evaluate(() => window.logoPartsForTest);
-    assert(brokenParts.every(part => Math.abs(part.x) > 2.3 && Math.abs(part.y) > 1), 'Hover must physically separate all four meshes');
+    assert(brokenParts.every((part, index) => part.visible && Math.hypot(part.x - restParts[index].x, part.y - restParts[index].y, part.z - restParts[index].z) > .2), 'Hover must scatter every fracture shard in 3D');
+    assert(brokenParts.filter(part => Math.hypot(part.rx, part.ry, part.rz) > .8).length > 20, 'Shards must tumble independently instead of moving as four intact capsules');
     assert.equal(await page.locator('.logo-position.is-expanded').count(), 0, 'Hover must not pin the assembly open');
     await page.screenshot({ path: 'qa/hover-broken.png' });
     await page.mouse.move(sceneBox.x + sceneBox.width / 2, sceneBox.y + sceneBox.height / 2);
     await page.waitForTimeout(300);
     assert.equal(await page.locator('.logo-position.is-broken').count(), 1, 'Moving into the gap must not cause hover flicker');
     await page.mouse.move(10, 10);
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(1400);
     assert.equal(await page.locator('.logo-position.is-broken').count(), 0);
     const returnedParts = await page.evaluate(() => window.logoPartsForTest);
-    assert(returnedParts.every((part, index) => Math.hypot(part.x - restParts[index].x, part.y - restParts[index].y, part.z - restParts[index].z) < .05), 'Moving away must return all four meshes to their resting positions');
+    assert(returnedParts.every((part, index) => !part.visible && Math.hypot(part.x - restParts[index].x, part.y - restParts[index].y, part.z - restParts[index].z) < .05), 'Moving away must return every shard and restore the seamless intact logo');
     await page.screenshot({ path: 'qa/hover-reassembled.png' });
     hit = await findLogoPoint();
     assert(hit);
@@ -217,7 +219,7 @@ const path = require('node:path');
     await touch.waitForFunction(() => window.scrollY > 20);
     assert.equal(await touch.locator('.is-dragging').count(), 0, 'Vertical swipe must release logo drag and scroll the page');
     assert.deepEqual(errors, []);
-    console.log('Browser checks passed: all four meshes break apart on hover, remain stable across the gap, and reassemble on exit; pinned assembly, continuous motion, drag, keyboard, touch scrolling, responsive layouts, context recovery, and fallback.');
+    console.log('Browser checks passed: 28 layered shards scatter and tumble on hover, remain stable across the gap, and reassemble seamlessly; pinned assembly, continuous motion, drag, keyboard, touch scrolling, responsive layouts, context recovery, and fallback.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

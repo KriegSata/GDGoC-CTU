@@ -55,10 +55,30 @@ try {
   const velocity = new THREE.Vector2();
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2(10, 10);
-  const hoverBounds = new THREE.Box3().setFromObject(logo).expandByScalar(.65);
+  const hoverBounds = new THREE.Box3().setFromObject(logo).expandByScalar(.95);
   const localRay = new THREE.Ray();
   const inverseLogo = new THREE.Matrix4();
-  const parts = logo.children.map(part => ({ part, home: part.position.clone(), angle: part.rotation.z, velocity: new THREE.Vector3() }));
+  const fragments = [];
+  const parts = logo.children.map(part => {
+    const fractured = part.getObjectByName('fractures');
+    const inverseRotation = part.quaternion.clone().invert();
+    for (const shard of fractured.children) {
+      const index = fragments.length + 1;
+      const worldHome = part.localToWorld(shard.position.clone());
+      const scatter = new THREE.Vector3(
+        Math.sign(worldHome.x) * .25 + Math.sin(index * 2.399) * .95,
+        Math.sign(worldHome.y) * .15 + Math.cos(index * 1.7) * .7,
+        Math.sin(index * 1.3) * 1.05,
+      ).applyQuaternion(inverseRotation);
+      fragments.push({
+        shard, home: shard.position.clone(), scatter, velocity: new THREE.Vector3(),
+        spin: new THREE.Vector3(Math.sin(index * 1.8) * 1.6, Math.cos(index * 2.2) * 1.65, Math.sin(index * .7) * 1.2),
+      });
+    }
+    return { fractured, intact: part.children.filter(child => child.isMesh) };
+  });
+  const shardTarget = new THREE.Vector3();
+  let fractureProgress = 0;
   let hovered = null;
   let hoverBroken = false;
   let expanded = false;
@@ -69,7 +89,12 @@ try {
     pointer.set((event.clientX - box.left) / box.width * 2 - 1, -(event.clientY - box.top) / box.height * 2 + 1);
     scene.updateMatrixWorld(true);
     raycaster.setFromCamera(pointer, camera);
-    return raycaster.intersectObjects(logo.children, true)[0]?.object.parent || null;
+    return raycaster.intersectObjects(logo.children, true).find(hit => {
+      for (let object = hit.object; object && object !== logo; object = object.parent) {
+        if (!object.visible) return false;
+      }
+      return true;
+    })?.object || null;
   }
   function setExpanded(value) {
     expanded = value;
@@ -89,7 +114,11 @@ try {
 
   canvas.addEventListener('pointerdown', event => {
     if (drag || disposed || contextLost || event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: 0, time: performance.now(), picked: pick(event) };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: 0, time: performance.now(), picked: pick(event), type: event.pointerType };
+    if (drag.picked) {
+      hoverBroken = true;
+      container.classList.add('is-broken');
+    }
     velocity.set(0, 0);
     canvas.setPointerCapture(event.pointerId);
     container.classList.add('is-dragging');
@@ -118,7 +147,7 @@ try {
     drag.y = event.clientY;
   });
   function endDrag(event) {
-    if (drag && event && event.pointerId !== drag.id) return;
+    if (!drag || (event && event.pointerId !== drag.id)) return;
     const ended = drag;
     drag = null;
     if (ended && canvas.hasPointerCapture(ended.id)) canvas.releasePointerCapture(ended.id);
@@ -126,6 +155,7 @@ try {
       if (ended.distance < 7 && ended.picked) setExpanded(!expanded);
       if (performance.now() - ended.time > 100) velocity.set(0, 0);
     } else velocity.set(0, 0);
+    if (ended.type === 'touch' || event?.type === 'pointercancel') clearHover();
     container.classList.remove('is-dragging');
   }
   canvas.addEventListener('pointerleave', clearHover);
@@ -165,8 +195,10 @@ try {
       velocity.multiplyScalar(Math.exp(-5 * dt));
     }
     const ease = 1 - Math.exp(-10 * dt);
-    // Leave room for the separated pieces on narrow screens.
-    const cameraTarget = cameraDistance * ((expanded || hoverBroken) && camera.aspect < 1.2 ? 1.12 : 1);
+    const breakTarget = expanded || hoverBroken ? 1 : 0;
+    fractureProgress = THREE.MathUtils.lerp(fractureProgress, breakTarget, running ? 1 - Math.exp(-8 * dt) : 1);
+    // Frame the scattered shards without changing the size of the assembled logo.
+    const cameraTarget = cameraDistance * (1 + fractureProgress * (camera.aspect < 1.2 ? .22 : .12));
     camera.position.z = running ? THREE.MathUtils.lerp(camera.position.z, cameraTarget, ease) : cameraTarget;
     const targetX = -.3 + y * .28 + scroll * .45 + rotationOffset.x;
     const targetY = -.2 + x * .55 + scroll * .9 + rotationOffset.y;
@@ -175,19 +207,24 @@ try {
     logo.rotation.z = -.08 + Math.sin(elapsed * .55) * .025;
     logo.position.x = x * .18;
     logo.position.y = Math.sin(elapsed * 1.1) * .1 - y * .12 - scroll * .25;
-    const spread = Math.max(expanded ? 1 : 0, hoverBroken ? 1.1 : 0) + scroll * .3;
-    for (const [index, item] of parts.entries()) {
-      const { part, home } = item;
-      const active = hovered === part && !drag;
-      const target = home.clone().add(new THREE.Vector3(Math.sign(home.x) * spread * .65, Math.sign(home.y) * spread * .7, (active ? .4 : 0) + spread * (index % 2 ? .15 : -.1)));
+    const fracturedVisible = fractureProgress > .002;
+    for (const part of parts) {
+      part.fractured.visible = fracturedVisible;
+      part.intact.forEach(mesh => { mesh.visible = !fracturedVisible; });
+    }
+    for (const [index, item] of fragments.entries()) {
+      const { shard, home, scatter, spin } = item;
+      shardTarget.copy(home).addScaledVector(scatter, fractureProgress);
+      shardTarget.z += Math.sin(elapsed * .8 + index) * .045 * fractureProgress;
       if (running) {
-        item.velocity.addScaledVector(target.sub(part.position), 90 * dt);
+        item.velocity.addScaledVector(shardTarget.sub(shard.position), 110 * dt);
         item.velocity.multiplyScalar(Math.exp(-13 * dt));
-        part.position.addScaledVector(item.velocity, dt);
-      } else { part.position.copy(target); item.velocity.set(0, 0, 0); }
-      part.rotation.z = THREE.MathUtils.lerp(part.rotation.z, item.angle + Math.sign(home.x) * spread * .1, running ? ease : 1);
-      part.rotation.x = THREE.MathUtils.lerp(part.rotation.x, (active ? -.1 : 0) + (hoverBroken ? Math.sign(home.y) * .12 : 0), running ? ease : 1);
-      part.rotation.y = THREE.MathUtils.lerp(part.rotation.y, hoverBroken ? Math.sign(home.x) * .18 : 0, running ? ease : 1);
+        shard.position.addScaledVector(item.velocity, dt);
+      } else { shard.position.copy(shardTarget); item.velocity.set(0, 0, 0); }
+      shard.rotation.x = spin.x * fractureProgress;
+      shard.rotation.y = spin.y * fractureProgress;
+      shard.rotation.z = spin.z * fractureProgress;
+      if (!fracturedVisible) { shard.position.copy(home); item.velocity.set(0, 0, 0); }
     }
     renderer.render(scene, camera);
     container.classList.add('webgl-ready');
@@ -213,7 +250,7 @@ try {
     camera.aspect = width / height;
     const viewWidth = Math.max(8, width / Math.min(width * .9, 900) * 7.4);
     cameraDistance = Math.max(6, viewWidth / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    camera.position.z = cameraDistance * ((expanded || hoverBroken) && camera.aspect < 1.2 ? 1.12 : 1);
+    camera.position.z = cameraDistance * (1 + fractureProgress * (camera.aspect < 1.2 ? .22 : .12));
     camera.updateProjectionMatrix();
     sync();
   }
