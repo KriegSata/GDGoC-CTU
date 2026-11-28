@@ -4,7 +4,7 @@ A responsive identity page for GDGoC CTU. Serve `dist` with a static HTTP server
 
 The hero uses a real Three.js WebGL scene: four extruded, beveled pieces with black sidewalls, recessed colored faces, physical materials, studio lighting, and cast shadows. The shape is modeled from the supplied brand reference; it is not a textured flat plane. Cursor tilt, gentle floating motion, and scroll rotation operate on the actual meshes.
 
-Drag the logo to rotate its meshes, or focus it and use the arrow keys; Home resets the rotation. Horizontal touch drags rotate the logo while vertical swipes scroll the page. The supplied background responds to cursor movement and full-page scroll with eased parallax.
+The canvas spans the entire hero. Move the cursor to shift the view; hovering a colored piece lifts it on a damped spring. Drag anywhere in the scene to rotate, then release for decaying momentum. Click a piece or use Explore the pieces to separate and reassemble the four meshes. Scroll rotates and gently separates them as the headline moves behind the scene. Reset view restores the assembly and rotation. Keyboard arrows rotate, Enter toggles assembly, and Home resets. Horizontal touch drags rotate while vertical swipes scroll. The supplied background responds to cursor movement and full-page scroll with eased parallax.
 
 Automatic animation pauses off screen, when the tab is hidden, when Auto motion is off, and for the operating-system reduced-motion preference. Dragging and keyboard rotation always work, including with reduced motion: the scene redraws only in response to input while ambient animation and background parallax remain stopped. If WebGL is unavailable or its context is lost, the supplied `dist/assets/logo-reference.png` appears instead.
 

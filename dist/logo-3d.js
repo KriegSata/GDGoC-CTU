@@ -4,6 +4,8 @@ import { createLogo } from './logo-model.js';
 const container = document.querySelector('.logo-position');
 const canvas = container.querySelector('canvas');
 const root = document.documentElement;
+const assemblyButton = document.querySelector('.assembly-toggle');
+const resetButton = document.querySelector('.scene-reset');
 
 try {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -68,27 +70,74 @@ try {
   let lastTime = 0;
   let drag = null;
   const rotationOffset = { x: 0, y: 0 };
+  const velocity = new THREE.Vector2();
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2(10, 10);
+  const parts = logo.children.map(part => ({ part, home: part.position.clone(), angle: part.rotation.z, velocity: new THREE.Vector3() }));
+  let hovered = null;
+  let expanded = false;
+
+  function pick(event) {
+    const box = canvas.getBoundingClientRect();
+    pointer.set((event.clientX - box.left) / box.width * 2 - 1, -(event.clientY - box.top) / box.height * 2 + 1);
+    scene.updateMatrixWorld(true);
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.intersectObjects(logo.children, true)[0]?.object.parent || null;
+  }
+  function setExpanded(value) {
+    expanded = value;
+    assemblyButton.setAttribute('aria-pressed', String(value));
+    assemblyButton.firstChild.textContent = value ? 'Bring it together ' : 'Explore the pieces ';
+    if (!motionEnabled) draw();
+  }
+  assemblyButton.addEventListener('click', () => setExpanded(!expanded));
+  resetButton.addEventListener('click', resetView);
+  function resetView() {
+    rotationOffset.x = rotationOffset.y = 0;
+    velocity.set(0, 0);
+    hovered = null;
+    setExpanded(false);
+  }
 
   canvas.addEventListener('pointerdown', event => {
     if (drag || disposed || contextLost || event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: 0, time: performance.now(), picked: pick(event) };
+    velocity.set(0, 0);
     canvas.setPointerCapture(event.pointerId);
     container.classList.add('is-dragging');
   });
   canvas.addEventListener('pointermove', event => {
-    if (!drag || drag.id !== event.pointerId) return;
-    rotationOffset.y += (event.clientX - drag.x) * .008;
-    rotationOffset.x = THREE.MathUtils.clamp(rotationOffset.x + (event.clientY - drag.y) * .008, -.9, .9);
+    if (!drag) {
+      hovered = motionEnabled && event.pointerType !== 'touch' ? pick(event) : null;
+      container.classList.toggle('is-hovering', !!hovered);
+      return;
+    }
+    if (drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    const now = performance.now();
+    const dt = Math.max((now - drag.time) / 1000, .008);
+    rotationOffset.y += dx * .009;
+    rotationOffset.x = THREE.MathUtils.clamp(rotationOffset.x + dy * .008, -1.1, 1.1);
+    velocity.set(THREE.MathUtils.clamp(dy * .008 / dt, -3, 3), THREE.MathUtils.clamp(dx * .009 / dt, -5, 5));
+    drag.distance += Math.hypot(dx, dy);
+    drag.time = now;
     drag.x = event.clientX;
     drag.y = event.clientY;
     if (!motionEnabled) draw();
   });
   function endDrag(event) {
     if (drag && event && event.pointerId !== drag.id) return;
-    if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+    const ended = drag;
     drag = null;
+    if (ended && canvas.hasPointerCapture(ended.id)) canvas.releasePointerCapture(ended.id);
+    if (ended && event?.type === 'pointerup') {
+      if (ended.distance < 7 && ended.picked) setExpanded(!expanded);
+      if (performance.now() - ended.time > 100) velocity.set(0, 0);
+    } else velocity.set(0, 0);
     container.classList.remove('is-dragging');
   }
+  canvas.addEventListener('pointerleave', () => { hovered = null; container.classList.remove('is-hovering'); });
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('lostpointercapture', endDrag);
@@ -99,9 +148,11 @@ try {
       case 'ArrowRight': rotationOffset.y += .2; break;
       case 'ArrowUp': rotationOffset.x = Math.max(-.9, rotationOffset.x - .15); break;
       case 'ArrowDown': rotationOffset.x = Math.min(.9, rotationOffset.x + .15); break;
-      case 'Home': rotationOffset.x = rotationOffset.y = 0; break;
+      case 'Home': resetView(); break;
+      case 'Enter': setExpanded(!expanded); break;
       default: return;
     }
+    velocity.set(0, 0);
     event.preventDefault();
     if (!motionEnabled) draw();
   });
@@ -110,17 +161,38 @@ try {
     frame = 0;
     if (disposed || contextLost) return;
     const running = motionEnabled && visible && !document.hidden;
-    if (running && lastTime) elapsed += Math.min((time - lastTime) / 1000, .05);
+    const dt = running && lastTime ? Math.min((time - lastTime) / 1000, .033) : 1 / 60;
+    if (running) elapsed += dt;
     lastTime = running ? time : 0;
     const x = motionEnabled && !drag ? Number(root.style.getPropertyValue('--px')) || 0 : 0;
     const y = motionEnabled && !drag ? Number(root.style.getPropertyValue('--py')) || 0 : 0;
     const scroll = motionEnabled ? Number(root.style.getPropertyValue('--scroll')) || 0 : 0;
-    const targetX = THREE.MathUtils.clamp(-.35 + y * .2 + scroll * .2 + rotationOffset.x, -.7, .7);
-    const targetY = -.22 + x * .38 + scroll * .32 + rotationOffset.y;
-    logo.rotation.x = running ? THREE.MathUtils.lerp(logo.rotation.x, targetX, .075) : targetX;
-    logo.rotation.y = running ? THREE.MathUtils.lerp(logo.rotation.y, targetY, .075) : targetY;
+    if (running && !drag) {
+      rotationOffset.x = THREE.MathUtils.clamp(rotationOffset.x + velocity.x * dt, -1.1, 1.1);
+      rotationOffset.y += velocity.y * dt;
+      velocity.multiplyScalar(Math.exp(-5 * dt));
+    }
+    const ease = 1 - Math.exp(-10 * dt);
+    const targetX = -.3 + y * .28 + scroll * .45 + rotationOffset.x;
+    const targetY = -.2 + x * .55 + scroll * .9 + rotationOffset.y;
+    logo.rotation.x = running ? THREE.MathUtils.lerp(logo.rotation.x, targetX, drag ? .32 : ease) : targetX;
+    logo.rotation.y = running ? THREE.MathUtils.lerp(logo.rotation.y, targetY, drag ? .32 : ease) : targetY;
     logo.rotation.z = -.08 + (motionEnabled ? Math.sin(elapsed * .55) * .025 : 0);
-    logo.position.y = motionEnabled ? Math.sin(elapsed * 1.1) * .1 : 0;
+    logo.position.x = motionEnabled ? x * .18 : 0;
+    logo.position.y = motionEnabled ? Math.sin(elapsed * 1.1) * .1 - y * .12 - scroll * .25 : 0;
+    const spread = (expanded ? 1 : 0) + scroll * .3;
+    for (const [index, item] of parts.entries()) {
+      const { part, home } = item;
+      const active = hovered === part && !drag && motionEnabled;
+      const target = home.clone().add(new THREE.Vector3(Math.sign(home.x) * spread * .65, Math.sign(home.y) * spread * .7, (active ? .4 : 0) + spread * (index % 2 ? .15 : -.1)));
+      if (running) {
+        item.velocity.addScaledVector(target.sub(part.position), 90 * dt);
+        item.velocity.multiplyScalar(Math.exp(-13 * dt));
+        part.position.addScaledVector(item.velocity, dt);
+      } else { part.position.copy(target); item.velocity.set(0, 0, 0); }
+      part.rotation.z = THREE.MathUtils.lerp(part.rotation.z, item.angle + Math.sign(home.x) * spread * .1, running ? ease : 1);
+      part.rotation.x = THREE.MathUtils.lerp(part.rotation.x, active ? -.1 : 0, running ? ease : 1);
+    }
     renderer.render(scene, camera);
     container.classList.add('webgl-ready');
     canvas.setAttribute('aria-hidden', 'false');
@@ -132,6 +204,8 @@ try {
     frame = 0;
     lastTime = 0;
     motionEnabled = !document.body.classList.contains('motion-off');
+    velocity.set(0, 0);
+    hovered = null;
     canvas.tabIndex = contextLost ? -1 : 0;
     if (!visible || document.hidden || contextLost) endDrag();
     if (!disposed && !contextLost && visible && !document.hidden) draw();
@@ -142,7 +216,8 @@ try {
     if (!width || !height || disposed) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.position.z = Math.max(5.8, 8.5 / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    const viewWidth = Math.max(9, width / Math.min(width * .8, 700) * 7.4);
+    camera.position.z = Math.max(6.9, viewWidth / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     camera.updateProjectionMatrix();
     sync();
   }
