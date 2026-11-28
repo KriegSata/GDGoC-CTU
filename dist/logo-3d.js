@@ -261,9 +261,10 @@ try {
         // the cursor even as the logo rotates. Nearby pieces lift and lean in.
         worldShard.copy(shardTarget).applyMatrix4(shard.parent.matrixWorld);
         raycaster.ray.closestPointToPoint(worldShard, cursorOnDepth);
-        const influence = 1 - THREE.MathUtils.smoothstep(worldShard.distanceTo(cursorOnDepth), 0, 1.55);
+        // A taller central peak rolls off into a broad, soft shoulder.
+        const influence = Math.pow(1 - THREE.MathUtils.smootherstep(worldShard.distanceTo(cursorOnDepth), 0, 2.2), 1.65);
         hoverTarget.copy(cursorOnDepth).sub(worldShard).multiplyScalar(.24 * influence);
-        hoverTarget.addScaledVector(raycaster.ray.direction, -.5 * influence);
+        hoverTarget.addScaledVector(raycaster.ray.direction, -1.35 * influence);
         hoverTarget.add(worldShard);
         shard.parent.worldToLocal(hoverTarget).sub(shardTarget);
       }
