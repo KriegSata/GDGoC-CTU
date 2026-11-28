@@ -17,7 +17,7 @@ export function createLogo() {
   const length = Math.hypot(1.6, 1.2);
   const angle = Math.atan2(1.2, 1.6);
   const bodyGeometry = new THREE.ExtrudeGeometry(capsule(length, .7), {
-    depth: .4, bevelEnabled: true, bevelThickness: .05, bevelSize: .035, bevelSegments: 4, curveSegments: 24,
+    depth: .85, bevelEnabled: true, bevelThickness: .05, bevelSize: .035, bevelSegments: 4, curveSegments: 24,
   });
   const rimGeometry = new THREE.ExtrudeGeometry(capsule(length, .585), {
     depth: .035, bevelEnabled: true, bevelThickness: .022, bevelSize: .025, bevelSegments: 3, curveSegments: 24,
@@ -46,7 +46,7 @@ export function createLogo() {
     rim.roughness = .23;
     const groove = new THREE.MeshStandardMaterial({ color: new THREE.Color(piece.color).multiplyScalar(.3), roughness: .4 });
     for (const [name, geometry, surface, z] of [
-      ['body', bodyGeometry, black, -.4],
+      ['body', bodyGeometry, black, -.85],
       ['rim', rimGeometry, rim, .065],
       ['groove', grooveGeometry, groove, .105],
       ['face', faceGeometry, material, .12],

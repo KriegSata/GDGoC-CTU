@@ -64,7 +64,7 @@ logo.traverse(mesh => {
   if (!mesh.isMesh) return;
   assert(mesh.castShadow && mesh.receiveShadow, 'Every logo surface must interact with light');
   geometries.add(mesh.geometry);
-  if (mesh.name.endsWith('-body')) assert.equal(mesh.geometry.parameters.options.depth, .4);
+  if (mesh.name.endsWith('-body')) assert.equal(mesh.geometry.parameters.options.depth, .85);
   if (mesh.name.endsWith('-face')) assert(mesh.material.isMeshPhysicalMaterial);
 });
 assert.equal(geometries.size, 4, 'Reuse geometry across the four pieces');
@@ -78,5 +78,5 @@ for (const geometry of geometries) {
 logo.updateMatrixWorld(true);
 const bounds = new THREE.Box3().setFromObject(logo);
 assert(bounds.max.x - bounds.min.x > 6, 'Preserve the full developer mark');
-assert(bounds.max.z - bounds.min.z > .7, 'Preserve thick sidewalls and inset face layers');
+assert(bounds.max.z - bounds.min.z > 1.2, 'Preserve the increased sidewall thickness and inset face layers');
 console.log('Passed: assets, navigation, motion controls, touch, reduced motion, and four extruded 3D pieces with valid geometry, physical materials, and shadows.');
