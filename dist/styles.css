@@ -43,15 +43,15 @@ a:focus-visible, button:focus-visible, .logo-canvas:focus-visible { outline: 3px
 .brand-sub { display: block; color: var(--muted); font-weight: 400; }
 .brand-sub b { display: inline-block; color: #295da9; background: #eaf1ff; padding: 0 .4rem; margin-left: .2rem; border-radius: .3rem; font-size: .75rem; font-weight: 600; letter-spacing: .015em; }
 
-.hero { height: 100svh; min-height: 420px; display: flex; flex-direction: column; padding: 6rem 1rem .75rem; overflow: hidden; }
-.hero-stage { position: relative; isolation: isolate; flex: 1; min-height: 0; }
+.hero { position: relative; height: 100svh; min-height: 420px; display: flex; flex-direction: column; padding: 6rem 1rem .75rem; }
+.hero-stage { position: relative; isolation: isolate; flex: 1; min-height: 0; overflow: clip; }
 .hero-title { width: 100%; height: 100%; min-height: 0; margin: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); place-items: center; font-size: 24vw; font-weight: 700; line-height: .9; letter-spacing: -.075em; transform: translateY(calc(var(--scroll)*-28px)); will-change: transform; }
 .hero-title span { display: block; width: max-content; padding-right: .075em; transform: translateY(calc(var(--word-shift-y, 0)*1px)) scale(var(--word-scale-x, 1), var(--word-scale-y, 1)); }
 .hero-title span:first-child { transform: translate(calc(var(--scroll)*-24px), calc(var(--word-shift-y, 0)*1px)) scale(var(--word-scale-x, 1), var(--word-scale-y, 1)); }
 .hero-title span:last-child { transform: translate(calc(var(--scroll)*24px), calc(var(--word-shift-y, 0)*1px)) scale(var(--word-scale-x, 1), var(--word-scale-y, 1)); }
 .logo-position { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .logo-fallback { position: absolute; top: 50%; left: 50%; width: min(90%, 800px); height: auto; transform: translate(-50%,-50%); mix-blend-mode: multiply; opacity: var(--logo-opacity); }
-.logo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; touch-action: pan-y; border-radius: 1rem; }
+.logo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; touch-action: pan-y; }
 .webgl-ready.logo-position { pointer-events: auto; }
 .webgl-ready .logo-canvas { opacity: var(--logo-opacity); cursor: grab; }
 .webgl-ready .logo-fallback { visibility: hidden; }

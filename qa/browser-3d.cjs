@@ -56,6 +56,8 @@ const path = require('node:path');
     await page.waitForTimeout(750);
     assert.notEqual(await backgroundTransform(), backgroundLeft, 'Background must follow the cursor outside the hero stage');
     const box = await page.locator('canvas').boundingBox();
+    assert.deepEqual(box, { x: 0, y: 0, width: 1440, height: 1000 }, 'Logo canvas must fill the hero screen without an inset display box');
+    assert.equal(await page.locator('canvas').evaluate(el => getComputedStyle(el).borderRadius), '0px');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     assert.equal(await page.locator('.is-dragging').count(), 1);
