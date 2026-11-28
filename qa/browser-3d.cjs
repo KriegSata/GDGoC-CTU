@@ -168,7 +168,9 @@ const path = require('node:path');
       await page.waitForTimeout(100);
       for (const word of await page.locator('.hero-title > span').all()) {
         const bounds = await word.boundingBox();
-        assert(bounds.width > width * .9 && bounds.x >= 0 && bounds.x + bounds.width <= width, `Headline must fill the screen width without clipping at ${width}px`);
+        const transform = await word.evaluate(el => ({ a: new DOMMatrix(getComputedStyle(el).transform).a, d: new DOMMatrix(getComputedStyle(el).transform).d }));
+        assert.equal(transform.a, transform.d, 'Headline letters must retain their natural proportions');
+        assert(bounds.width > width * .4 && bounds.x >= 0 && bounds.x + bounds.width <= width, `Naturally proportioned headline must fit without clipping at ${width}px`);
       }
     }
     await page.setViewportSize({ width: 390, height: 844 });
