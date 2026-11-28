@@ -75,6 +75,7 @@ try {
   const parts = logo.children.map(part => ({ part, home: part.position.clone(), angle: part.rotation.z, velocity: new THREE.Vector3() }));
   let hovered = null;
   let expanded = false;
+  let cameraDistance = 0;
 
   function pick(event) {
     const box = canvas.getBoundingClientRect();
@@ -169,6 +170,9 @@ try {
       velocity.multiplyScalar(Math.exp(-5 * dt));
     }
     const ease = 1 - Math.exp(-10 * dt);
+    // Leave room for the separated pieces on narrow screens.
+    const cameraTarget = cameraDistance * (expanded && camera.aspect < 1.2 ? 1.12 : 1);
+    camera.position.z = running ? THREE.MathUtils.lerp(camera.position.z, cameraTarget, ease) : cameraTarget;
     const targetX = -.3 + y * .28 + scroll * .45 + rotationOffset.x;
     const targetY = -.2 + x * .55 + scroll * .9 + rotationOffset.y;
     logo.rotation.x = running ? THREE.MathUtils.lerp(logo.rotation.x, targetX, drag ? .32 : ease) : targetX;
@@ -211,8 +215,9 @@ try {
     if (!width || !height || disposed) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const viewWidth = Math.max(9, width / Math.min(width * .8, 700) * 7.4);
-    camera.position.z = Math.max(6.9, viewWidth / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    const viewWidth = Math.max(8, width / Math.min(width * .9, 900) * 7.4);
+    cameraDistance = Math.max(6, viewWidth / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    camera.position.z = cameraDistance * (expanded && camera.aspect < 1.2 ? 1.12 : 1);
     camera.updateProjectionMatrix();
     sync();
   }
