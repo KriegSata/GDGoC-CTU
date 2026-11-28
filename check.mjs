@@ -48,6 +48,16 @@ assert(shards.every(shard => shard.userData.isShard && shard.children.length ===
 logo.traverse(mesh => {
   if (!mesh.isMesh) return;
   geometries.add(mesh.geometry);
+  if (Array.isArray(mesh.material)) {
+    let covered = 0;
+    for (const group of mesh.geometry.groups) {
+      assert.equal(group.start, covered, 'Shell and cut surface groups must not overlap or leave gaps');
+      assert(group.materialIndex < mesh.material.length && group.count > 0);
+      covered += group.count;
+    }
+    assert.equal(covered, mesh.geometry.attributes.position.count, 'Every fractured body triangle needs a shell or cut material');
+    assert(mesh.geometry.groups.some(group => group.materialIndex === 1), 'New fracture cuts need their own glass material');
+  }
   if (mesh.name.endsWith('-body')) assert.equal(mesh.geometry.parameters.options.depth, .85);
   if (mesh.name.endsWith('-face')) assert(mesh.material.isMeshPhysicalMaterial);
 });

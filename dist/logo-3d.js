@@ -27,7 +27,7 @@ try {
   scene.add(fill);
 
   const studio = new THREE.Scene();
-  studio.background = new THREE.Color(0x969696);
+  studio.background = new THREE.Color(0x20242b);
   const softboxGeometry = new THREE.PlaneGeometry(6, 4);
   const softboxMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   for (const [x, y, z] of [[-4, 5, 3], [5, 1, 4], [0, -4, -5]]) {
@@ -36,12 +36,20 @@ try {
     panel.lookAt(0, 0, 0);
     studio.add(panel);
   }
+  const stripGeometry = new THREE.PlaneGeometry(.55, 7);
+  for (const x of [-3.5, 3.5]) {
+    const strip = new THREE.Mesh(stripGeometry, softboxMaterial);
+    strip.position.set(x, 1, -2);
+    strip.lookAt(0, 0, 0);
+    studio.add(strip);
+  }
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(studio, .025);
   scene.environment = environment.texture;
-  scene.environmentIntensity = .45;
+  scene.environmentIntensity = .75;
   pmrem.dispose();
   softboxGeometry.dispose();
+  stripGeometry.dispose();
   softboxMaterial.dispose();
 
   let frame = 0;
@@ -290,7 +298,7 @@ try {
     const materials = new Set();
     scene.traverse(object => {
       if (object.geometry) geometries.add(object.geometry);
-      if (object.material) materials.add(object.material);
+      if (object.material) [object.material].flat().forEach(material => materials.add(material));
     });
     geometries.forEach(geometry => geometry.dispose());
     materials.forEach(material => material.dispose());

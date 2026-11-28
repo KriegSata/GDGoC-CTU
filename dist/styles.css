@@ -21,7 +21,7 @@
   --px: 0;
   --py: 0;
   --scroll: 0;
-  --logo-opacity: .62;
+  --logo-opacity: .86;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }

@@ -32,6 +32,36 @@ export function partitionShape(shape) {
   });
 }
 
+function retainOuterShell(geometry, outline, center) {
+  const positions = geometry.attributes.position;
+  const groups = geometry.groups.slice();
+  geometry.clearGroups();
+  function addGroup(start, count, materialIndex) {
+    const last = geometry.groups.at(-1);
+    if (last && last.materialIndex === materialIndex && last.start + last.count === start) last.count += count;
+    else geometry.addGroup(start, count, materialIndex);
+  }
+  for (const group of groups) {
+    if (group.materialIndex === 0) { addGroup(group.start, group.count, 0); continue; }
+    for (let start = group.start; start < group.start + group.count; start += 6) {
+      let x = 0;
+      let y = 0;
+      for (let i = start; i < start + 6; i++) { x += positions.getX(i); y += positions.getY(i); }
+      x = x / 6 + center.x;
+      y = y / 6 + center.y;
+      const outer = outline.some((a, index) => {
+        const b = outline[(index + 1) % outline.length];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const lengthSquared = dx * dx + dy * dy;
+        const t = lengthSquared ? THREE.MathUtils.clamp(((x - a.x) * dx + (y - a.y) * dy) / lengthSquared, 0, 1) : 0;
+        return (x - a.x - t * dx) ** 2 + (y - a.y - t * dy) ** 2 < 1e-8;
+      });
+      addGroup(start, 6, outer ? 0 : 1);
+    }
+  }
+}
+
 export function createFractures(layers) {
   const fragments = new THREE.Group();
   fragments.name = 'fractures';
@@ -52,7 +82,8 @@ export function createFractures(layers) {
       const geometry = new THREE.ExtrudeGeometry(shape, {
         depth: layer.depth, bevelEnabled: false, steps: 1, curveSegments: 1,
       });
-      const mesh = new THREE.Mesh(geometry, layer.fractureMaterial || layer.material);
+      if (layer.fractureMaterial) retainOuterShell(geometry, layer.shape.getPoints(24), center);
+      const mesh = new THREE.Mesh(geometry, layer.fractureMaterial ? [layer.material, layer.fractureMaterial] : layer.material);
       mesh.name = layer.name;
       mesh.position.z = layer.z + .3;
       shard.add(mesh);

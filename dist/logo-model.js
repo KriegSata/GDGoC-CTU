@@ -29,7 +29,7 @@ export function createLogo() {
   const faceGeometry = new THREE.ExtrudeGeometry(capsule(length, .53), {
     depth: .018, bevelEnabled: true, bevelThickness: .022, bevelSize: .02, bevelSegments: 4, curveSegments: 24,
   });
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x070808, roughness: .48, metalness: 0, clearcoat: .1, clearcoatRoughness: .4, envMapIntensity: .25 });
+  const black = new THREE.MeshPhysicalMaterial({ color: 0x050609, roughness: .075, metalness: 0, transmission: .15, thickness: .85, ior: 1.52, clearcoat: 1, clearcoatRoughness: .045, envMapIntensity: 1 });
   const pieces = [
     { name: 'red', color: 0xea4335, x: -1.9, y: .6, angle, z: 0 },
     { name: 'yellow', color: 0xfbbc04, x: 1.9, y: -.6, angle, z: 0 },
@@ -41,12 +41,13 @@ export function createLogo() {
     group.name = piece.name;
     group.position.set(piece.x, piece.y, piece.z);
     group.rotation.z = piece.angle;
-    const material = new THREE.MeshPhysicalMaterial({ color: piece.color, roughness: .46, metalness: 0, clearcoat: .25, clearcoatRoughness: .4, envMapIntensity: .35 });
+    const material = new THREE.MeshPhysicalMaterial({ color: piece.color, roughness: .09, metalness: 0, transmission: .32, thickness: .12, ior: 1.48, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .8 });
     const rim = material.clone();
     rim.color.lerp(new THREE.Color('white'), .14);
-    rim.roughness = .23;
-    const groove = new THREE.MeshStandardMaterial({ color: new THREE.Color(piece.color).multiplyScalar(.3), roughness: .4 });
-    const cutMaterial = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(piece.color).multiplyScalar(.65), roughness: .24, metalness: .12, clearcoat: .65, clearcoatRoughness: .2, envMapIntensity: .55 });
+    rim.roughness = .055;
+    rim.transmission = .2;
+    const groove = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(piece.color).multiplyScalar(.18), roughness: .11, clearcoat: 1, clearcoatRoughness: .05 });
+    const cutMaterial = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(piece.color).multiplyScalar(.8), roughness: .075, metalness: 0, transmission: .38, thickness: .45, ior: 1.52, clearcoat: 1, clearcoatRoughness: .045, envMapIntensity: .9 });
     const layers = [
       { name: 'body', shape: bodyGeometry.parameters.shapes, material: black, fractureMaterial: cutMaterial, depth: .85, z: -.85 },
       { name: 'rim', shape: rimGeometry.parameters.shapes, material: rim, depth: .035, z: .065 },
