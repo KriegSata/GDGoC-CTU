@@ -10,8 +10,8 @@ try {
   renderer.setClearColor(0, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -19,10 +19,10 @@ try {
   const camera = new THREE.PerspectiveCamera(32, 1, .1, 50);
   const logo = createLogo();
   scene.add(logo);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xa0a4b0, 1.8));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xa0a4b0, .8));
 
-  const key = new THREE.DirectionalLight(0xfff8ed, 3);
-  key.position.set(-3, 6, 8);
+  const key = new THREE.DirectionalLight(0xfff8ed, 2);
+  key.position.set(-3, 5, 10);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.camera.left = key.shadow.camera.bottom = -5;
@@ -31,7 +31,7 @@ try {
   key.shadow.camera.far = 25;
   key.shadow.normalBias = .025;
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xc9deff, 1.2);
+  const fill = new THREE.DirectionalLight(0xc9deff, .5);
   fill.position.set(5, 0, 4);
   scene.add(fill);
 
@@ -46,15 +46,16 @@ try {
     studio.add(panel);
   }
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(studio, .08);
+  const environment = pmrem.fromScene(studio, .025);
   scene.environment = environment.texture;
-  scene.environmentIntensity = .8;
+  scene.environmentIntensity = .45;
   pmrem.dispose();
   softboxGeometry.dispose();
   softboxMaterial.dispose();
 
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .14 }));
-  shadow.position.z = -.9;
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .09 }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -2.6;
   shadow.receiveShadow = true;
   scene.add(shadow);
 

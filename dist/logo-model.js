@@ -28,7 +28,7 @@ export function createLogo() {
   const faceGeometry = new THREE.ExtrudeGeometry(capsule(length, .53), {
     depth: .018, bevelEnabled: true, bevelThickness: .022, bevelSize: .02, bevelSegments: 4, curveSegments: 24,
   });
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x111213, roughness: .32, metalness: .12, clearcoat: .4, clearcoatRoughness: .28 });
+  const black = new THREE.MeshPhysicalMaterial({ color: 0x070808, roughness: .48, metalness: 0, clearcoat: .1, clearcoatRoughness: .4, envMapIntensity: .25 });
   const pieces = [
     { name: 'red', color: 0xea4335, x: -1.9, y: .6, angle, z: 0 },
     { name: 'yellow', color: 0xfbbc04, x: 1.9, y: -.6, angle, z: 0 },
@@ -40,7 +40,7 @@ export function createLogo() {
     group.name = piece.name;
     group.position.set(piece.x, piece.y, piece.z);
     group.rotation.z = piece.angle;
-    const material = new THREE.MeshPhysicalMaterial({ color: piece.color, roughness: .32, metalness: .06, clearcoat: .8, clearcoatRoughness: .2 });
+    const material = new THREE.MeshPhysicalMaterial({ color: piece.color, roughness: .46, metalness: 0, clearcoat: .25, clearcoatRoughness: .4, envMapIntensity: .35 });
     const rim = material.clone();
     rim.color.lerp(new THREE.Color('white'), .14);
     rim.roughness = .23;

@@ -1,7 +1,11 @@
 # Connect Build Impact
 
-A dependency-free, responsive identity page for GDGoC CTU. Open `dist/index.html` in a browser, or serve `dist` with any static HTTP server. No install or build is required.
+A responsive identity page for GDGoC CTU. Serve `dist` with a static HTTP server (for example, `python -m http.server 8080 --directory dist`). No install or build is required. ES modules need HTTP; opening the HTML directly from disk shows the static fallback.
 
-The supplied four-color mark is recreated as `dist/assets/logo.svg`. The page uses layered SVG and CSS perspective for depth, cursor tilt on fine-pointer devices, and scroll parallax. The motion button and operating-system reduced-motion preference disable animation.
+The hero uses a real Three.js WebGL scene: four extruded, beveled pieces with black sidewalls, recessed colored faces, physical materials, studio lighting, and cast shadows. The shape is modeled from the supplied brand reference; it is not a textured flat plane. Cursor tilt, gentle floating motion, and scroll rotation operate on the actual meshes.
+
+Animation pauses off screen, when the tab is hidden, when motion is disabled, and for the operating-system reduced-motion preference. Reduced motion still displays a static 3D render. If WebGL is unavailable or its context is lost, the supplied `dist/assets/logo-reference.png` appears instead.
+
+Three.js 0.181.2 is pinned and served locally in `dist/vendor`, with its MIT license. The two modules are unmodified copies from `https://cdn.jsdelivr.net/npm/three@0.181.2/build/`. Header and footer marks remain in `dist/assets/logo.svg`.
 
 Run the interaction and asset checks with `node check.mjs`.
