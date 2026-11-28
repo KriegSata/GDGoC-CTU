@@ -65,7 +65,6 @@ try {
   let visible = true;
   let contextLost = false;
   let disposed = false;
-  let motionEnabled = !document.body.classList.contains('motion-off');
   let elapsed = 0;
   let lastTime = 0;
   let drag = null;
@@ -88,7 +87,6 @@ try {
     expanded = value;
     assemblyButton.setAttribute('aria-pressed', String(value));
     assemblyButton.firstChild.textContent = value ? 'Bring it together ' : 'Explore the pieces ';
-    if (!motionEnabled) draw();
   }
   assemblyButton.addEventListener('click', () => setExpanded(!expanded));
   resetButton.addEventListener('click', resetView);
@@ -108,7 +106,7 @@ try {
   });
   canvas.addEventListener('pointermove', event => {
     if (!drag) {
-      hovered = motionEnabled && event.pointerType !== 'touch' ? pick(event) : null;
+      hovered = event.pointerType !== 'touch' ? pick(event) : null;
       container.classList.toggle('is-hovering', !!hovered);
       return;
     }
@@ -124,7 +122,6 @@ try {
     drag.time = now;
     drag.x = event.clientX;
     drag.y = event.clientY;
-    if (!motionEnabled) draw();
   });
   function endDrag(event) {
     if (drag && event && event.pointerId !== drag.id) return;
@@ -154,19 +151,18 @@ try {
     }
     velocity.set(0, 0);
     event.preventDefault();
-    if (!motionEnabled) draw();
   });
 
   function draw(time = 0) {
     frame = 0;
     if (disposed || contextLost) return;
-    const running = motionEnabled && visible && !document.hidden;
+    const running = visible && !document.hidden;
     const dt = running && lastTime ? Math.min((time - lastTime) / 1000, .033) : 1 / 60;
     if (running) elapsed += dt;
     lastTime = running ? time : 0;
-    const x = motionEnabled && !drag ? Number(root.style.getPropertyValue('--px')) || 0 : 0;
-    const y = motionEnabled && !drag ? Number(root.style.getPropertyValue('--py')) || 0 : 0;
-    const scroll = motionEnabled ? Number(root.style.getPropertyValue('--scroll')) || 0 : 0;
+    const x = !drag ? Number(root.style.getPropertyValue('--px')) || 0 : 0;
+    const y = !drag ? Number(root.style.getPropertyValue('--py')) || 0 : 0;
+    const scroll = Number(root.style.getPropertyValue('--scroll')) || 0;
     if (running && !drag) {
       rotationOffset.x = THREE.MathUtils.clamp(rotationOffset.x + velocity.x * dt, -1.1, 1.1);
       rotationOffset.y += velocity.y * dt;
@@ -177,13 +173,13 @@ try {
     const targetY = -.2 + x * .55 + scroll * .9 + rotationOffset.y;
     logo.rotation.x = running ? THREE.MathUtils.lerp(logo.rotation.x, targetX, drag ? .32 : ease) : targetX;
     logo.rotation.y = running ? THREE.MathUtils.lerp(logo.rotation.y, targetY, drag ? .32 : ease) : targetY;
-    logo.rotation.z = -.08 + (motionEnabled ? Math.sin(elapsed * .55) * .025 : 0);
-    logo.position.x = motionEnabled ? x * .18 : 0;
-    logo.position.y = motionEnabled ? Math.sin(elapsed * 1.1) * .1 - y * .12 - scroll * .25 : 0;
+    logo.rotation.z = -.08 + Math.sin(elapsed * .55) * .025;
+    logo.position.x = x * .18;
+    logo.position.y = Math.sin(elapsed * 1.1) * .1 - y * .12 - scroll * .25;
     const spread = (expanded ? 1 : 0) + scroll * .3;
     for (const [index, item] of parts.entries()) {
       const { part, home } = item;
-      const active = hovered === part && !drag && motionEnabled;
+      const active = hovered === part && !drag;
       const target = home.clone().add(new THREE.Vector3(Math.sign(home.x) * spread * .65, Math.sign(home.y) * spread * .7, (active ? .4 : 0) + spread * (index % 2 ? .15 : -.1)));
       if (running) {
         item.velocity.addScaledVector(target.sub(part.position), 90 * dt);
@@ -203,7 +199,6 @@ try {
     cancelAnimationFrame(frame);
     frame = 0;
     lastTime = 0;
-    motionEnabled = !document.body.classList.contains('motion-off');
     velocity.set(0, 0);
     hovered = null;
     canvas.tabIndex = contextLost ? -1 : 0;
@@ -229,7 +224,6 @@ try {
     sync();
   });
   intersectionObserver.observe(container);
-  window.addEventListener('motionchange', sync);
   document.addEventListener('visibilitychange', sync);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
@@ -250,7 +244,6 @@ try {
     disposed = true;
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
-    window.removeEventListener('motionchange', sync);
     document.removeEventListener('visibilitychange', sync);
     const geometries = new Set();
     const materials = new Set();

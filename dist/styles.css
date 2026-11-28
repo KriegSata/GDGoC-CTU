@@ -69,9 +69,7 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
 .scene-controls { visibility: hidden; }
 .hero-stage:has(.webgl-ready) .scene-controls { visibility: visible; }
 .hero-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 1rem; border-top: 1px solid #2021241c; padding-top: 1rem; font-size: .875rem; }
-.motion-toggle { justify-self: start; min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; background: #ffffffd9; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
-.motion-toggle:hover { border-color: #9aa0a6; }
-.motion-toggle:disabled { opacity: .65; cursor: default; }
+.scene-status { justify-self: start; min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; background: #ffffffd9; border: 1px solid var(--line); border-radius: 999px; }
 .motion-icon { display: flex; align-items: center; gap: 2px; height: 14px; }
 .motion-icon i { width: 2px; height: 6px; background: var(--ink); animation: equalizer 1s ease-in-out infinite alternate; }
 .motion-icon i:nth-child(2) { height: 14px; animation-delay: .3s; }
@@ -130,10 +128,6 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
 
 @keyframes equalizer { to { height: 3px; } }
 @keyframes scroll-tick { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(6px); opacity: 1; } }
-body.motion-off *, body.motion-off *::before, body.motion-off *::after { animation: none !important; transition: none !important; will-change: auto !important; }
-body.motion-off::before { transform: none; transition: none; will-change: auto; }
-body.motion-off .hero-title, body.motion-off .hero-title span { transform: none; }
-html:has(body.motion-off) { scroll-behavior: auto; }
 
 @media (min-width: 1600px) {
   .intro-section, .site-footer { margin-inline: auto; }
@@ -196,12 +190,7 @@ html:has(body.motion-off) { scroll-behavior: auto; }
   .pill { padding-inline: .75rem; }
   .hero-bottom { font-size: .8125rem; }
   .scroll-line { display: none; }
-  .motion-toggle { padding-inline: .7rem; }
+  .scene-status { padding-inline: .7rem; }
   .mindset-row { padding-inline: 1.25rem; }
   .mindset-word h3 { font-size: 2.45rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; will-change: auto !important; }
-  body::before, .hero-title, .hero-title span { transform: none; }
 }

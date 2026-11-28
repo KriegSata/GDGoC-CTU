@@ -6,7 +6,7 @@ The hero uses a real Three.js WebGL scene: four extruded, beveled pieces with bl
 
 The canvas spans the entire hero. Move the cursor to shift the view; hovering a colored piece lifts it on a damped spring. Drag anywhere in the scene to rotate, then release for decaying momentum. Click a piece or use Explore the pieces to separate and reassemble the four meshes. Scroll rotates and gently separates them as the headline moves behind the scene. Reset view restores the assembly and rotation. Keyboard arrows rotate, Enter toggles assembly, and Home resets. Horizontal touch drags rotate while vertical swipes scroll. The supplied background responds to cursor movement and full-page scroll with eased parallax.
 
-Automatic animation pauses off screen, when the tab is hidden, when Auto motion is off, and for the operating-system reduced-motion preference. Dragging and keyboard rotation always work, including with reduced motion: the scene redraws only in response to input while ambient animation and background parallax remain stopped. If WebGL is unavailable or its context is lost, the supplied `dist/assets/logo-reference.png` appears instead.
+Motion stays enabled regardless of the operating-system reduced-motion preference, with no motion toggle. WebGL, CSS animation, cursor response, and background parallax remain active while visible. Rendering pauses only when the scene is off screen or the tab is hidden, and resumes on return. If WebGL is unavailable or its context is lost, the supplied `dist/assets/logo-reference.png` appears instead.
 
 Three.js 0.181.2 is pinned and served locally in `dist/vendor`, with its MIT license. The two modules are unmodified copies from `https://cdn.jsdelivr.net/npm/three@0.181.2/build/`. Header and footer marks remain in `dist/assets/logo.svg`.
 
@@ -14,4 +14,4 @@ Typography uses the locally served Space Grotesk variable font. Its SIL Open Fon
 
 Run the interaction and asset checks with `node check.mjs`.
 
-Browser regressions use Playwright: `node qa/browser-3d.cjs`. Set `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` when using an existing Playwright/browser installation. These checks include mouse, keyboard, and touch interaction with automatic motion disabled and reduced motion enabled.
+Browser regressions use Playwright: `node qa/browser-3d.cjs`. Set `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` when using an existing Playwright/browser installation. These checks include mouse, keyboard, touch, and continued animation and parallax when reduced motion is requested or changed at runtime.
