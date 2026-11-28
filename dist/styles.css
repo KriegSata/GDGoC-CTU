@@ -30,6 +30,7 @@ nav{display:flex;align-items:center;gap:2.8rem;font-size:.875rem}
 .logo-float{animation:float 6s ease-in-out infinite}
 .logo-tilt{position:relative;transform-style:preserve-3d;transform:rotateX(calc(-10deg + var(--py)*-10deg)) rotateY(calc(-13deg + var(--px)*17deg)) rotateZ(-8deg);transition:transform .25s ease-out}
 .logo-face{display:block;width:100%;height:auto;position:relative;z-index:2;filter:drop-shadow(0 1px 0 #858581)}
+/* shortcut: layered SVG approximates depth, use a mesh when full rotation or dynamic lighting is needed. */
 .logo-depth{position:absolute;inset:0;width:100%;height:auto;transform:translate(7px,12px);filter:brightness(.22) drop-shadow(1px 2px 0 #171715) drop-shadow(1px 2px 0 #171715) drop-shadow(1px 2px 0 #171715);z-index:1}
 .logo-sheen{position:absolute;inset:3% 8%;z-index:3;pointer-events:none;background:linear-gradient(125deg,transparent 10%,#ffffff1c 32%,transparent 51%);border-radius:50%;mix-blend-mode:screen}
 .logo-shadow{position:absolute;left:15%;right:5%;bottom:-55px;height:40px;background:#1d1d1b30;filter:blur(23px);border-radius:50%;z-index:-1;transform:rotate(-5deg)}
@@ -41,10 +42,11 @@ nav{display:flex;align-items:center;gap:2.8rem;font-size:.875rem}
 .stage-note{position:absolute;font-size:.75rem;color:#676a60;letter-spacing:.01em;z-index:3}
 .stage-note-left{left:0;top:56%;writing-mode:vertical-rl;transform:rotate(180deg)}
 .stage-note-right{right:0;top:52%;writing-mode:vertical-rl}
-.hero-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:1rem;font-size:.8rem;padding-top:.9rem}
+.hero-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:1rem;font-size:.875rem;padding-top:.9rem}
 .motion-toggle{justify-self:start;border:0;background:none;display:flex;align-items:center;gap:.6rem;padding:.5rem 0;cursor:pointer;min-height:36px}
+.motion-toggle:disabled{cursor:default;opacity:.65}
 .motion-icon{display:flex;gap:2px;align-items:center;height:14px}.motion-icon i{background:var(--ink);height:6px;width:2px;animation:equalizer 1s ease-in-out infinite alternate}.motion-icon i:nth-child(2){height:14px;animation-delay:.3s}.motion-icon i:nth-child(3){height:9px;animation-delay:.6s}
-.scroll-link{justify-self:center;display:flex;align-items:center;gap:1rem;white-space:nowrap}
+.scroll-link{justify-self:center;display:flex;align-items:center;gap:1rem;white-space:nowrap;min-height:44px}
 .scroll-line{height:26px;width:16px;border:1px solid #a4a79b;border-radius:10px;position:relative}.scroll-line:after{content:"";position:absolute;left:6px;top:5px;height:6px;width:2px;background:var(--ink);animation:scroll-tick 1.8s ease-in-out infinite}
 .hero-caption{justify-self:end;color:#65675f;text-align:right}
 .intro-section{padding:8rem 7% 7rem;border-top:1px solid #d8dbd0;margin-top:1.8rem}

@@ -14,6 +14,8 @@ function renderScroll() {
 function setMotion(enabled) {
   motionEnabled = enabled;
   document.body.classList.toggle('motion-off', !enabled);
+  motionButton.disabled = motionPreference.matches;
+  motionButton.title = motionPreference.matches ? 'Reduced motion is enabled in your system settings.' : 'Toggle decorative animation';
   motionButton.setAttribute('aria-pressed', String(enabled));
   motionButton.querySelector('.motion-label').textContent = enabled ? 'Motion on' : 'Motion off';
   root.style.setProperty('--px', '0');
