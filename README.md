@@ -6,7 +6,7 @@ The hero uses a real Three.js WebGL scene: four extruded, beveled pieces with bl
 
 Drag the logo to rotate its meshes, or focus it and use the arrow keys; Home resets the rotation. Horizontal touch drags rotate the logo while vertical swipes scroll the page. The supplied background responds to cursor movement and full-page scroll with eased parallax.
 
-Animation pauses off screen, when the tab is hidden, when motion is disabled, and for the operating-system reduced-motion preference. Reduced motion still displays a static 3D render and stops background parallax. If WebGL is unavailable or its context is lost, the supplied `dist/assets/logo-reference.png` appears instead.
+Automatic animation pauses off screen, when the tab is hidden, when Auto motion is off, and for the operating-system reduced-motion preference. Dragging and keyboard rotation always work, including with reduced motion: the scene redraws only in response to input while ambient animation and background parallax remain stopped. If WebGL is unavailable or its context is lost, the supplied `dist/assets/logo-reference.png` appears instead.
 
 Three.js 0.181.2 is pinned and served locally in `dist/vendor`, with its MIT license. The two modules are unmodified copies from `https://cdn.jsdelivr.net/npm/three@0.181.2/build/`. Header and footer marks remain in `dist/assets/logo.svg`.
 

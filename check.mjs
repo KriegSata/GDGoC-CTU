@@ -38,7 +38,7 @@ assert.equal(style.get('--scroll'), 1, 'Scroll progress must be clamped');
 assert.equal(style.get('--page-scroll'), .5, 'Background parallax must follow the entire page');
 handlers.click();
 assert(classes.has('motion-off'));
-assert.equal(label.textContent, 'Motion off');
+assert.equal(label.textContent, 'Auto motion off');
 handlers.pointermove({ clientX: 0, clientY: 0 });
 assert.equal(style.get('--px'), '0', 'Paused motion must ignore the pointer');
 handlers.click();

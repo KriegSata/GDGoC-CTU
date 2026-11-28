@@ -16,9 +16,9 @@ function setMotion(enabled) {
   motionEnabled = enabled;
   document.body.classList.toggle('motion-off', !enabled);
   motionButton.disabled = motionPreference.matches;
-  motionButton.title = motionPreference.matches ? 'Reduced motion is enabled in your system settings.' : 'Toggle decorative animation';
+  motionButton.title = motionPreference.matches ? 'Automatic animation is off for reduced motion. You can still drag the logo.' : 'Toggle automatic animation. You can always drag the logo.';
   motionButton.setAttribute('aria-pressed', String(enabled));
-  motionButton.querySelector('.motion-label').textContent = enabled ? 'Motion on' : 'Motion off';
+  motionButton.querySelector('.motion-label').textContent = enabled ? 'Auto motion on' : 'Auto motion off';
   root.style.setProperty('--px', '0');
   root.style.setProperty('--py', '0');
   renderScroll();

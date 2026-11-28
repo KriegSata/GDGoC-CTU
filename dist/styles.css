@@ -61,7 +61,6 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
 .webgl-ready .logo-canvas { opacity: 1; cursor: grab; }
 .webgl-ready .logo-fallback { visibility: hidden; }
 .is-dragging .logo-canvas { cursor: grabbing; }
-.motion-off .logo-canvas { cursor: default; }
 .hero-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 1rem; border-top: 1px solid #2021241c; padding-top: 1rem; font-size: .875rem; }
 .motion-toggle { justify-self: start; min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; background: #ffffffd9; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .motion-toggle:hover { border-color: #9aa0a6; }

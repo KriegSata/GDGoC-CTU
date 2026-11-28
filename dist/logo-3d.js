@@ -70,7 +70,7 @@ try {
   const rotationOffset = { x: 0, y: 0 };
 
   canvas.addEventListener('pointerdown', event => {
-    if (drag || !motionEnabled || contextLost || event.button !== 0) return;
+    if (drag || disposed || contextLost || event.button !== 0) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
     canvas.setPointerCapture(event.pointerId);
     container.classList.add('is-dragging');
@@ -81,6 +81,7 @@ try {
     rotationOffset.x = THREE.MathUtils.clamp(rotationOffset.x + (event.clientY - drag.y) * .008, -.9, .9);
     drag.x = event.clientX;
     drag.y = event.clientY;
+    if (!motionEnabled) draw();
   });
   function endDrag(event) {
     if (drag && event && event.pointerId !== drag.id) return;
@@ -92,7 +93,7 @@ try {
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('lostpointercapture', endDrag);
   canvas.addEventListener('keydown', event => {
-    if (!motionEnabled) return;
+    if (disposed || contextLost) return;
     switch (event.key) {
       case 'ArrowLeft': rotationOffset.y -= .2; break;
       case 'ArrowRight': rotationOffset.y += .2; break;
@@ -102,6 +103,7 @@ try {
       default: return;
     }
     event.preventDefault();
+    if (!motionEnabled) draw();
   });
 
   function draw(time = 0) {
@@ -113,8 +115,8 @@ try {
     const x = motionEnabled && !drag ? Number(root.style.getPropertyValue('--px')) || 0 : 0;
     const y = motionEnabled && !drag ? Number(root.style.getPropertyValue('--py')) || 0 : 0;
     const scroll = motionEnabled ? Number(root.style.getPropertyValue('--scroll')) || 0 : 0;
-    const targetX = THREE.MathUtils.clamp(-.35 + y * .2 + scroll * .2 + (motionEnabled ? rotationOffset.x : 0), -.7, .7);
-    const targetY = -.22 + x * .38 + scroll * .32 + (motionEnabled ? rotationOffset.y : 0);
+    const targetX = THREE.MathUtils.clamp(-.35 + y * .2 + scroll * .2 + rotationOffset.x, -.7, .7);
+    const targetY = -.22 + x * .38 + scroll * .32 + rotationOffset.y;
     logo.rotation.x = running ? THREE.MathUtils.lerp(logo.rotation.x, targetX, .075) : targetX;
     logo.rotation.y = running ? THREE.MathUtils.lerp(logo.rotation.y, targetY, .075) : targetY;
     logo.rotation.z = -.08 + (motionEnabled ? Math.sin(elapsed * .55) * .025 : 0);
@@ -130,8 +132,8 @@ try {
     frame = 0;
     lastTime = 0;
     motionEnabled = !document.body.classList.contains('motion-off');
-    canvas.tabIndex = motionEnabled && !contextLost ? 0 : -1;
-    if (!motionEnabled || !visible || document.hidden || contextLost) endDrag();
+    canvas.tabIndex = contextLost ? -1 : 0;
+    if (!visible || document.hidden || contextLost) endDrag();
     if (!disposed && !contextLost && visible && !document.hidden) draw();
   }
 
