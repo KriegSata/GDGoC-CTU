@@ -96,16 +96,52 @@ const path = require('node:path');
     await page.mouse.move(10, 10);
     await page.waitForTimeout(1000);
     const sceneBox = await page.locator('canvas').boundingBox();
-    let hit = null;
-    for (const x of [.3, .4, .6, .7]) {
-      const point = [sceneBox.x + sceneBox.width * x, sceneBox.y + sceneBox.height * .5];
-      await page.mouse.move(...point);
-      if (await page.locator('.logo-position.is-hovering').count()) { hit = point; break; }
+    // Observe actual mesh transforms without adding a production debugging API.
+    await page.evaluate(async () => {
+      const THREE = await import('/vendor/three.module.min.js');
+      const update = THREE.Object3D.prototype.updateMatrixWorld;
+      THREE.Object3D.prototype.updateMatrixWorld = function(...args) {
+        const result = update.apply(this, args);
+        if (this.children.length === 4 && this.children.every(part => ['red', 'yellow', 'blue', 'green'].includes(part.name))) {
+          window.logoPartsForTest = this.children.map(part => ({ name: part.name, x: part.position.x, y: part.position.y, z: part.position.z }));
+        }
+        return result;
+      };
+    });
+    await page.waitForFunction(() => window.logoPartsForTest);
+    const restParts = await page.evaluate(() => window.logoPartsForTest);
+    async function findLogoPoint() {
+      for (const x of [.3, .4, .6, .7]) {
+        const point = [sceneBox.x + sceneBox.width * x, sceneBox.y + sceneBox.height * .5];
+        await page.mouse.move(...point);
+        if (await page.locator('.logo-position.is-hovering').count()) return point;
+      }
+      return null;
     }
+    let hit = await findLogoPoint();
     assert(hit, 'Raycasting must detect the individual logo meshes under the pointer');
+    await page.waitForTimeout(700);
+    assert.equal(await page.locator('.logo-position.is-broken').count(), 1, 'Hover alone must keep the logo broken apart');
+    const brokenParts = await page.evaluate(() => window.logoPartsForTest);
+    assert(brokenParts.every(part => Math.abs(part.x) > 2.3 && Math.abs(part.y) > 1), 'Hover must physically separate all four meshes');
+    assert.equal(await page.locator('.assembly-toggle').getAttribute('aria-pressed'), 'false', 'Hover must not pin the assembly open');
+    await page.screenshot({ path: 'qa/hover-broken.png' });
+    await page.mouse.move(sceneBox.x + sceneBox.width / 2, sceneBox.y + sceneBox.height / 2);
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('.logo-position.is-broken').count(), 1, 'Moving into the gap must not cause hover flicker');
+    await page.mouse.move(10, 10);
+    await page.waitForTimeout(1000);
+    assert.equal(await page.locator('.logo-position.is-broken').count(), 0);
+    const returnedParts = await page.evaluate(() => window.logoPartsForTest);
+    assert(returnedParts.every((part, index) => Math.hypot(part.x - restParts[index].x, part.y - restParts[index].y, part.z - restParts[index].z) < .05), 'Moving away must return all four meshes to their resting positions');
+    await page.screenshot({ path: 'qa/hover-reassembled.png' });
+    hit = await findLogoPoint();
+    assert(hit);
     await page.mouse.click(...hit);
     assert.equal(await page.locator('.assembly-toggle').getAttribute('aria-pressed'), 'true', 'Clicking a real mesh must separate the pieces');
+    await page.mouse.move(10, 10);
     await page.waitForTimeout(700);
+    assert.equal(await page.locator('.assembly-toggle').getAttribute('aria-pressed'), 'true', 'Clicking must still pin the pieces apart after hover ends');
     await page.screenshot({ path: 'qa/expanded-scene.png' });
     await page.locator('.scene-reset').click();
     await page.locator('a[href="#mindset"]').click();
@@ -178,7 +214,7 @@ const path = require('node:path');
     await touch.waitForFunction(() => window.scrollY > 20);
     assert.equal(await touch.locator('.is-dragging').count(), 0, 'Vertical swipe must release logo drag and scroll the page');
     assert.deepEqual(errors, []);
-    console.log('Browser checks passed: continuous WebGL, CSS animation and parallax despite reduced-motion preferences; drag, keyboard, mesh clicks, assembly, touch scrolling, responsive layouts, context recovery, and fallback.');
+    console.log('Browser checks passed: all four meshes break apart on hover, remain stable across the gap, and reassemble on exit; pinned assembly, continuous motion, drag, keyboard, touch scrolling, responsive layouts, context recovery, and fallback.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

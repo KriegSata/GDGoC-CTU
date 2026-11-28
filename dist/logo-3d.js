@@ -72,8 +72,12 @@ try {
   const velocity = new THREE.Vector2();
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2(10, 10);
+  const hoverBounds = new THREE.Box3().setFromObject(logo).expandByScalar(.65);
+  const localRay = new THREE.Ray();
+  const inverseLogo = new THREE.Matrix4();
   const parts = logo.children.map(part => ({ part, home: part.position.clone(), angle: part.rotation.z, velocity: new THREE.Vector3() }));
   let hovered = null;
+  let hoverBroken = false;
   let expanded = false;
   let cameraDistance = 0;
 
@@ -89,12 +93,17 @@ try {
     assemblyButton.setAttribute('aria-pressed', String(value));
     assemblyButton.firstChild.textContent = value ? 'Bring it together ' : 'Explore the pieces ';
   }
+  function clearHover() {
+    hovered = null;
+    hoverBroken = false;
+    container.classList.remove('is-hovering', 'is-broken');
+  }
   assemblyButton.addEventListener('click', () => setExpanded(!expanded));
   resetButton.addEventListener('click', resetView);
   function resetView() {
     rotationOffset.x = rotationOffset.y = 0;
     velocity.set(0, 0);
-    hovered = null;
+    clearHover();
     setExpanded(false);
   }
 
@@ -108,7 +117,11 @@ try {
   canvas.addEventListener('pointermove', event => {
     if (!drag) {
       hovered = event.pointerType !== 'touch' ? pick(event) : null;
+      // Keep a stable hover area as pieces move away from the cursor.
+      localRay.copy(raycaster.ray).applyMatrix4(inverseLogo.copy(logo.matrixWorld).invert());
+      hoverBroken = event.pointerType !== 'touch' && (!!hovered || (hoverBroken && localRay.intersectsBox(hoverBounds)));
       container.classList.toggle('is-hovering', !!hovered);
+      container.classList.toggle('is-broken', hoverBroken);
       return;
     }
     if (drag.id !== event.pointerId) return;
@@ -135,7 +148,9 @@ try {
     } else velocity.set(0, 0);
     container.classList.remove('is-dragging');
   }
-  canvas.addEventListener('pointerleave', () => { hovered = null; container.classList.remove('is-hovering'); });
+  canvas.addEventListener('pointerleave', clearHover);
+  window.addEventListener('blur', clearHover);
+  window.addEventListener('scroll', clearHover, { passive: true });
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('lostpointercapture', endDrag);
@@ -171,7 +186,7 @@ try {
     }
     const ease = 1 - Math.exp(-10 * dt);
     // Leave room for the separated pieces on narrow screens.
-    const cameraTarget = cameraDistance * (expanded && camera.aspect < 1.2 ? 1.12 : 1);
+    const cameraTarget = cameraDistance * ((expanded || hoverBroken) && camera.aspect < 1.2 ? 1.12 : 1);
     camera.position.z = running ? THREE.MathUtils.lerp(camera.position.z, cameraTarget, ease) : cameraTarget;
     const targetX = -.3 + y * .28 + scroll * .45 + rotationOffset.x;
     const targetY = -.2 + x * .55 + scroll * .9 + rotationOffset.y;
@@ -180,7 +195,7 @@ try {
     logo.rotation.z = -.08 + Math.sin(elapsed * .55) * .025;
     logo.position.x = x * .18;
     logo.position.y = Math.sin(elapsed * 1.1) * .1 - y * .12 - scroll * .25;
-    const spread = (expanded ? 1 : 0) + scroll * .3;
+    const spread = Math.max(expanded ? 1 : 0, hoverBroken ? 1.1 : 0) + scroll * .3;
     for (const [index, item] of parts.entries()) {
       const { part, home } = item;
       const active = hovered === part && !drag;
@@ -191,7 +206,8 @@ try {
         part.position.addScaledVector(item.velocity, dt);
       } else { part.position.copy(target); item.velocity.set(0, 0, 0); }
       part.rotation.z = THREE.MathUtils.lerp(part.rotation.z, item.angle + Math.sign(home.x) * spread * .1, running ? ease : 1);
-      part.rotation.x = THREE.MathUtils.lerp(part.rotation.x, active ? -.1 : 0, running ? ease : 1);
+      part.rotation.x = THREE.MathUtils.lerp(part.rotation.x, (active ? -.1 : 0) + (hoverBroken ? Math.sign(home.y) * .12 : 0), running ? ease : 1);
+      part.rotation.y = THREE.MathUtils.lerp(part.rotation.y, hoverBroken ? Math.sign(home.x) * .18 : 0, running ? ease : 1);
     }
     renderer.render(scene, camera);
     container.classList.add('webgl-ready');
@@ -204,7 +220,7 @@ try {
     frame = 0;
     lastTime = 0;
     velocity.set(0, 0);
-    hovered = null;
+    clearHover();
     canvas.tabIndex = contextLost ? -1 : 0;
     if (!visible || document.hidden || contextLost) endDrag();
     if (!disposed && !contextLost && visible && !document.hidden) draw();
@@ -217,7 +233,7 @@ try {
     camera.aspect = width / height;
     const viewWidth = Math.max(8, width / Math.min(width * .9, 900) * 7.4);
     cameraDistance = Math.max(6, viewWidth / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    camera.position.z = cameraDistance * (expanded && camera.aspect < 1.2 ? 1.12 : 1);
+    camera.position.z = cameraDistance * ((expanded || hoverBroken) && camera.aspect < 1.2 ? 1.12 : 1);
     camera.updateProjectionMatrix();
     sync();
   }
@@ -233,6 +249,7 @@ try {
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     contextLost = true;
+    clearHover();
     endDrag();
     canvas.tabIndex = -1;
     canvas.setAttribute('aria-hidden', 'true');
@@ -250,6 +267,8 @@ try {
     resizeObserver.disconnect();
     intersectionObserver.disconnect();
     document.removeEventListener('visibilitychange', sync);
+    window.removeEventListener('blur', clearHover);
+    window.removeEventListener('scroll', clearHover);
     const geometries = new Set();
     const materials = new Set();
     scene.traverse(object => {
