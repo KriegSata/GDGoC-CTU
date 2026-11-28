@@ -115,6 +115,7 @@ const path = require('node:path');
     await page.mouse.move(sceneBox.x + 2, sceneBox.y + 2);
     await page.mouse.move(10, 10);
     await page.waitForFunction(() => window.logoPartsForTest);
+    await page.waitForFunction(() => window.logoPartsForTest.every(part => !part.visible), null, { timeout: 3000 });
     const restParts = await page.evaluate(() => window.logoPartsForTest);
     assert(restParts.length >= 24 && restParts.every(part => !part.visible), 'The assembled logo must hide its fracture geometry');
     async function findLogoPoint() {

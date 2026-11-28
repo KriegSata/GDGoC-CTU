@@ -80,7 +80,8 @@ try {
         Math.sin(index * 1.3) * 1.05,
       ).applyQuaternion(inverseRotation);
       fragments.push({
-        shard, home: shard.position.clone(), scatter, hoverOffset: new THREE.Vector3(),
+        shard, home: shard.position.clone(), scatter, hoverOffset: new THREE.Vector3(), hoverVelocity: new THREE.Vector3(),
+        target: new THREE.Vector3(), worldTarget: new THREE.Vector3(),
         delay: ((index * 11) % 7) * .018,
         spin: new THREE.Vector3(Math.sin(index * 1.8) * 1.6, Math.cos(index * 2.2) * 1.65, Math.sin(index * .7) * 1.2),
       });
@@ -88,7 +89,11 @@ try {
     return { fractured, intact: part.children.filter(child => child.isMesh) };
   });
   const shardTarget = new THREE.Vector3();
-  const worldShard = new THREE.Vector3();
+  const pullAnchor = new THREE.Vector3();
+  const pullDelta = new THREE.Vector3();
+  const hoverError = new THREE.Vector3();
+  const hoverImpulse = new THREE.Vector3();
+  let pulledFragment = null;
   const cursorOnDepth = new THREE.Vector3();
   const hoverTarget = new THREE.Vector3();
   let fractureProgress = 0;
@@ -116,6 +121,7 @@ try {
   }
   function clearHover() {
     pointerActive = false;
+    pulledFragment = null;
     hovered = null;
     hoverBroken = false;
     container.classList.remove('is-hovering', 'is-broken');
@@ -216,7 +222,7 @@ try {
     // Exact critically damped spring: preserve momentum when hover reverses,
     // then ease into the assembled pose without a final snap.
     if (running) {
-      const speed = breakTarget ? 10 : 9;
+      const speed = breakTarget ? 10 : 8.5;
       const offset = fractureProgress - breakTarget;
       const impulse = fractureVelocity + speed * offset;
       const decay = Math.exp(-speed * dt);
@@ -247,32 +253,68 @@ try {
       part.fractured.visible = fracturedVisible;
       part.intact.forEach(mesh => { mesh.visible = !fracturedVisible; });
     }
+    // Find the leading piece from its unpulled pose to avoid hover feedback.
+    let nearest = null;
+    let nearestDistance = Infinity;
     for (const [index, item] of fragments.entries()) {
-      const { shard, home, scatter, spin, delay } = item;
-      const progress = THREE.MathUtils.smoothstep(fractureProgress, delay, 1);
-      // A shallow arc and a small stagger make the pieces gather in sequence.
-      // Position and rotation share the same eased progress, keeping seams aligned.
-      shardTarget.copy(home).addScaledVector(scatter, progress);
-      shardTarget.z += Math.sin(Math.PI * progress) * .18 * Math.sin(index * 1.7);
-      shardTarget.z += Math.sin(elapsed * .8 + index) * .045 * progress;
-      hoverTarget.set(0, 0, 0);
+      const progress = THREE.MathUtils.smoothstep(fractureProgress, item.delay, 1);
+      item.progress = progress;
+      item.target.copy(item.home).addScaledVector(item.scatter, progress);
+      item.target.z += Math.sin(Math.PI * progress) * .18 * Math.sin(index * 1.7);
+      item.target.z += Math.sin(elapsed * .8 + index) * .045 * progress;
       if (followPointer) {
-        // Measure proximity at each shard's depth, so the raised area follows
-        // the cursor even as the logo rotates. Nearby pieces lift and lean in.
-        worldShard.copy(shardTarget).applyMatrix4(shard.parent.matrixWorld);
-        raycaster.ray.closestPointToPoint(worldShard, cursorOnDepth);
-        // A taller central peak rolls off into a broad, soft shoulder.
-        const influence = Math.pow(1 - THREE.MathUtils.smootherstep(worldShard.distanceTo(cursorOnDepth), 0, 2.2), 1.65);
-        hoverTarget.copy(cursorOnDepth).sub(worldShard).multiplyScalar(.24 * influence);
-        hoverTarget.addScaledVector(raycaster.ray.direction, -1.35 * influence);
-        hoverTarget.add(worldShard);
+        item.worldTarget.copy(item.target).applyMatrix4(item.shard.parent.matrixWorld);
+        item.cursorDistance = raycaster.ray.distanceSqToPoint(item.worldTarget);
+        if (item.cursorDistance < nearestDistance) {
+          nearest = item;
+          nearestDistance = item.cursorDistance;
+        }
+      }
+    }
+    if (followPointer && nearest) {
+      // Keep the lead stable at seams; ease the pull center between pieces.
+      if (pulledFragment && pulledFragment.cursorDistance < nearestDistance + .12) nearest = pulledFragment;
+      if (!pulledFragment) pullAnchor.copy(nearest.worldTarget);
+      else pullAnchor.lerp(nearest.worldTarget, 1 - Math.exp(-14 * dt));
+      pulledFragment = nearest;
+      raycaster.ray.closestPointToPoint(pullAnchor, cursorOnDepth);
+      pullDelta.copy(cursorOnDepth).sub(pullAnchor).multiplyScalar(.85).clampLength(0, 1.1);
+      pullDelta.addScaledVector(raycaster.ray.direction, -1.55);
+      pullDelta.multiplyScalar(1 - THREE.MathUtils.smootherstep(Math.sqrt(nearestDistance), .5, 2.4));
+    }
+    for (const item of fragments) {
+      const { shard, spin, progress } = item;
+      shardTarget.copy(item.target);
+      hoverTarget.set(0, 0, 0);
+      if (followPointer && nearest) {
+        // One coherent pull carries nearby blocks with a tapered, softer edge.
+        const influence = Math.pow(1 - THREE.MathUtils.smootherstep(item.worldTarget.distanceTo(pullAnchor), 0, 2.65), 1.7);
+        hoverTarget.copy(item.worldTarget).addScaledVector(pullDelta, influence);
         shard.parent.worldToLocal(hoverTarget).sub(shardTarget);
       }
-      item.hoverOffset.lerp(hoverTarget, running ? 1 - Math.exp(-12 * dt) : 1);
-      shardTarget.addScaledVector(item.hoverOffset, progress);
+      // Preserve pull momentum on release, then dock without a position snap.
+      if (running) {
+        const speed = followPointer ? 16 : 13;
+        const decay = Math.exp(-speed * dt);
+        hoverError.copy(item.hoverOffset).sub(hoverTarget);
+        hoverImpulse.copy(item.hoverVelocity).addScaledVector(hoverError, speed);
+        item.hoverOffset.copy(hoverTarget).addScaledVector(hoverError, decay).addScaledVector(hoverImpulse, dt * decay);
+        item.hoverVelocity.addScaledVector(hoverImpulse, -speed * dt).multiplyScalar(decay);
+      } else {
+        item.hoverOffset.copy(hoverTarget);
+        item.hoverVelocity.set(0, 0, 0);
+      }
+      shardTarget.addScaledVector(item.hoverOffset, Math.pow(progress, 1.5));
       shard.position.copy(shardTarget);
-      shard.rotation.set(spin.x * progress, spin.y * progress, spin.z * progress);
-      if (!fracturedVisible) { shard.position.copy(home); shard.rotation.set(0, 0, 0); }
+      // Straighten the faces slightly ahead of the final attachment.
+      const alignment = THREE.MathUtils.smootherstep(progress, .025, 1);
+      shard.rotation.set(spin.x * alignment, spin.y * alignment, spin.z * alignment);
+      if (!fracturedVisible) {
+        shard.position.copy(item.home);
+        shard.rotation.set(0, 0, 0);
+        item.hoverOffset.set(0, 0, 0);
+        item.hoverVelocity.set(0, 0, 0);
+      }
     }
     renderer.render(scene, camera);
     container.classList.add('webgl-ready');
