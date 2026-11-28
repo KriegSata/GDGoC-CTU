@@ -79,7 +79,8 @@ try {
         Math.sin(index * 1.3) * 1.05,
       ).applyQuaternion(inverseRotation);
       fragments.push({
-        shard, home: shard.position.clone(), scatter, velocity: new THREE.Vector3(),
+        shard, home: shard.position.clone(), scatter,
+        delay: ((index * 11) % 7) * .018,
         spin: new THREE.Vector3(Math.sin(index * 1.8) * 1.6, Math.cos(index * 2.2) * 1.65, Math.sin(index * .7) * 1.2),
       });
     }
@@ -87,6 +88,7 @@ try {
   });
   const shardTarget = new THREE.Vector3();
   let fractureProgress = 0;
+  let fractureVelocity = 0;
   let hovered = null;
   let hoverBroken = false;
   let expanded = false;
@@ -204,7 +206,19 @@ try {
     }
     const ease = 1 - Math.exp(-10 * dt);
     const breakTarget = expanded || hoverBroken ? 1 : 0;
-    fractureProgress = THREE.MathUtils.lerp(fractureProgress, breakTarget, running ? 1 - Math.exp(-8 * dt) : 1);
+    // Exact critically damped spring: preserve momentum when hover reverses,
+    // then ease into the assembled pose without a final snap.
+    if (running) {
+      const speed = breakTarget ? 10 : 9;
+      const offset = fractureProgress - breakTarget;
+      const impulse = fractureVelocity + speed * offset;
+      const decay = Math.exp(-speed * dt);
+      fractureProgress = breakTarget + (offset + impulse * dt) * decay;
+      fractureVelocity = (fractureVelocity - speed * impulse * dt) * decay;
+    } else {
+      fractureProgress = breakTarget;
+      fractureVelocity = 0;
+    }
     // Frame the scattered shards without changing the size of the assembled logo.
     const cameraTarget = cameraDistance * (1 + fractureProgress * (camera.aspect < 1.2 ? .22 : .12));
     camera.position.z = running ? THREE.MathUtils.lerp(camera.position.z, cameraTarget, ease) : cameraTarget;
@@ -215,24 +229,22 @@ try {
     logo.rotation.z = -.08 + Math.sin(elapsed * .55) * .025;
     logo.position.x = x * .18;
     logo.position.y = Math.sin(elapsed * 1.1) * .1 - y * .12 - scroll * .25;
-    const fracturedVisible = fractureProgress > .002;
+    const fracturedVisible = breakTarget === 1 || fractureProgress > .0005 || Math.abs(fractureVelocity) > .005;
     for (const part of parts) {
       part.fractured.visible = fracturedVisible;
       part.intact.forEach(mesh => { mesh.visible = !fracturedVisible; });
     }
     for (const [index, item] of fragments.entries()) {
-      const { shard, home, scatter, spin } = item;
-      shardTarget.copy(home).addScaledVector(scatter, fractureProgress);
-      shardTarget.z += Math.sin(elapsed * .8 + index) * .045 * fractureProgress;
-      if (running) {
-        item.velocity.addScaledVector(shardTarget.sub(shard.position), 110 * dt);
-        item.velocity.multiplyScalar(Math.exp(-13 * dt));
-        shard.position.addScaledVector(item.velocity, dt);
-      } else { shard.position.copy(shardTarget); item.velocity.set(0, 0, 0); }
-      shard.rotation.x = spin.x * fractureProgress;
-      shard.rotation.y = spin.y * fractureProgress;
-      shard.rotation.z = spin.z * fractureProgress;
-      if (!fracturedVisible) { shard.position.copy(home); item.velocity.set(0, 0, 0); }
+      const { shard, home, scatter, spin, delay } = item;
+      const progress = THREE.MathUtils.smoothstep(fractureProgress, delay, 1);
+      // A shallow arc and a small stagger make the pieces gather in sequence.
+      // Position and rotation share the same eased progress, keeping seams aligned.
+      shardTarget.copy(home).addScaledVector(scatter, progress);
+      shardTarget.z += Math.sin(Math.PI * progress) * .18 * Math.sin(index * 1.7);
+      shardTarget.z += Math.sin(elapsed * .8 + index) * .045 * progress;
+      shard.position.copy(shardTarget);
+      shard.rotation.set(spin.x * progress, spin.y * progress, spin.z * progress);
+      if (!fracturedVisible) { shard.position.copy(home); shard.rotation.set(0, 0, 0); }
     }
     renderer.render(scene, camera);
     container.classList.add('webgl-ready');
