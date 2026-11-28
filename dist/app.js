@@ -23,3 +23,29 @@ window.addEventListener('blur', () => {
 });
 window.addEventListener('resize', renderScroll, { passive: true });
 renderScroll();
+
+const title = document.querySelector('.hero-title');
+if (title?.children?.length) {
+  const measure = document.createElement('canvas').getContext('2d');
+  function fitHeadline() {
+    const lineHeight = title.clientHeight / title.children.length;
+    for (const word of title.children) {
+      if (!word.offsetWidth || !word.offsetHeight) continue;
+      const style = getComputedStyle(word);
+      measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const metrics = measure.measureText(word.textContent);
+      const ascent = metrics.actualBoundingBoxAscent;
+      const descent = metrics.actualBoundingBoxDescent;
+      const fontAscent = metrics.fontBoundingBoxAscent ?? ascent;
+      const fontDescent = metrics.fontBoundingBoxDescent ?? descent;
+      const baseline = (word.offsetHeight - fontAscent - fontDescent) / 2 + fontAscent;
+      const scaleY = lineHeight * .92 / Math.max(1, ascent + descent);
+      word.style.setProperty('--word-scale-x', title.clientWidth * .99 / word.offsetWidth);
+      word.style.setProperty('--word-scale-y', scaleY);
+      word.style.setProperty('--word-shift-y', (word.offsetHeight / 2 - baseline - (descent - ascent) / 2) * scaleY);
+    }
+  }
+  new ResizeObserver(fitHeadline).observe(title);
+  document.fonts?.ready.then(fitHeadline);
+  fitHeadline();
+}

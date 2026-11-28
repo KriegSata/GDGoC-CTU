@@ -2,6 +2,8 @@
 
 A responsive identity page for GDGoC CTU. Serve `dist` with a static HTTP server (for example, `python -m http.server 8080 --directory dist`). No install or build is required. ES modules need HTTP; opening the HTML directly from disk shows the static fallback.
 
+The brand stays fixed at the top-left of the screen. The fullscreen hero fits each of the three headline rows to its available width and height after font loading and resizing. Navigation links, secondary hero captions, hover hints, and the mouse-scroll prompt are removed.
+
 The hero uses a real Three.js WebGL scene: four extruded, beveled pieces with black sidewalls, recessed colored faces, physical materials, and studio lighting. There is no cast shadow or shadow rendering pass. The shape is modeled from the supplied brand reference; it is not a textured flat plane. Cursor tilt, gentle floating motion, and scroll rotation operate on the actual meshes.
 
 The logo fills more of the hero, with a closer camera and room for separated pieces on mobile. Its glossy black glass shell has polished bevels and studio-strip reflections. Colored faces and exposed fracture cuts use physical transmission, thickness, and clearcoat. Fracture geometry preserves black material on the original outer boundary and tinted glass on new interior cuts. The canvas and fallback use 86% opacity so the dark shell stays visible with some background transparency.

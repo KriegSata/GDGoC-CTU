@@ -149,14 +149,23 @@ const path = require('node:path');
     await page.screenshot({ path: 'qa/expanded-scene.png' });
     await page.locator('canvas').focus();
     await page.keyboard.press('Home');
-    await page.locator('a[href="#mindset"]').click();
+    const brandPosition = await page.locator('.brand').boundingBox();
+    await page.mouse.wheel(0, 800);
     await page.waitForFunction(() => window.scrollY > 500);
     assert(Number(await page.evaluate(() => document.documentElement.style.getPropertyValue('--page-scroll'))) > 0, 'Background must follow page scroll');
+    assert.equal((await page.locator('.brand').boundingBox()).y, brandPosition.y, 'The brand must remain affixed to the screen while scrolling');
+    await page.locator('.brand').click();
+    await page.waitForFunction(() => window.scrollY < 1);
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Horizontal overflow at ${width}px`);
       assert(await page.locator('.logo-fallback').evaluate(el => el.complete && el.naturalWidth > 0));
+      await page.waitForTimeout(100);
+      for (const word of await page.locator('.hero-title > span').all()) {
+        const bounds = await word.boundingBox();
+        assert(bounds.width > width * .9 && bounds.x >= 0 && bounds.x + bounds.width <= width, `Headline must fill the screen width without clipping at ${width}px`);
+      }
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.mouse.move(10, 10);
@@ -166,7 +175,6 @@ const path = require('node:path');
     await page.waitForTimeout(250);
     assert(!reduced.equals(await page.locator('canvas').screenshot()), 'WebGL must keep animating when the system requests reduced motion');
     assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).scrollBehavior), 'smooth');
-    assert.equal(await page.locator('.scroll-line').evaluate(el => getComputedStyle(el, '::after').animationName), 'scroll-tick', 'CSS animation must remain active');
     const reducedBackground = await backgroundTransform();
     await page.mouse.move(380, 800);
     await page.waitForTimeout(750);
