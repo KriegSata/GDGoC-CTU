@@ -10,4 +10,6 @@ Animation pauses off screen, when the tab is hidden, when motion is disabled, an
 
 Three.js 0.181.2 is pinned and served locally in `dist/vendor`, with its MIT license. The two modules are unmodified copies from `https://cdn.jsdelivr.net/npm/three@0.181.2/build/`. Header and footer marks remain in `dist/assets/logo.svg`.
 
+Typography uses the locally served Space Grotesk variable font. Its SIL Open Font License is included in `dist/assets/fonts/OFL.txt`.
+
 Run the interaction and asset checks with `node check.mjs`.

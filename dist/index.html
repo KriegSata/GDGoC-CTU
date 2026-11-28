@@ -7,6 +7,7 @@
   <meta name="description" content="Connect with curious minds. Build something meaningful. Make an impact. GDGoC CTU, a community for what comes next.">
   <title>Connect. Build. Impact. — GDGoC CTU</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/space-grotesk.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
   <script src="logo-3d.js" type="module"></script>
@@ -16,17 +17,17 @@
   <header class="site-header" id="top">
     <a class="brand" href="#top" aria-label="GDGoC CTU home">
       <img src="assets/logo.svg" width="48" height="28" alt="">
-      <span>Google Developer Groups <span class="brand-sub">on Campus <b>· CTU</b></span></span>
+      <span>Google Developer Groups <span class="brand-sub">on Campus <b>CTU</b></span></span>
     </a>
     <nav aria-label="Main navigation">
-      <a class="nav-about" href="#connect">Built around people.</a>
-      <a class="pill" href="#mindset">Explore the mindset <span class="button-dot" aria-hidden="true"></span></a>
+      <a class="nav-about" href="#connect">The community</a>
+      <a class="pill" href="#mindset" aria-label="Explore the mindset">Explore<span class="nav-detail">&nbsp;the mindset</span></a>
     </nav>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-intro"><span>A community for what comes next.</span><span>Curiosity is our starting point.</span></div>
+      <div class="hero-intro"><span>Curious minds. Shared momentum.</span><span>A community for what comes next.</span></div>
       <div class="hero-stage">
         <h1 class="hero-title" id="hero-title"><span>Connect</span><span>Build</span><span>Impact</span></h1>
         <div class="logo-position" role="group" aria-label="3D developer logo with red, blue, green, and yellow inset faces, beveled black edges, and thick black sides">
@@ -34,44 +35,38 @@
           <canvas class="logo-canvas" role="img" aria-label="Interactive 3D developer logo" aria-describedby="logo-help" aria-hidden="true" tabindex="-1"></canvas>
           <span class="visually-hidden" id="logo-help">Drag to rotate the logo. When focused, use the arrow keys to rotate or Home to reset. Vertical touch swipes scroll the page. Turn Motion on to interact.</span>
         </div>
-        <div class="orbit orbit-red" aria-hidden="true"></div>
-        <div class="orbit orbit-blue" aria-hidden="true"></div>
-        <div class="orbit orbit-green" aria-hidden="true"></div>
-        <div class="orbit orbit-yellow" aria-hidden="true"></div>
-        <span class="stage-note stage-note-left" aria-hidden="true">Different minds.</span>
-        <span class="stage-note stage-note-right" aria-hidden="true">Drag to explore.</span>
       </div>
       <div class="hero-bottom">
         <button class="motion-toggle" type="button" aria-pressed="true"><span class="motion-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="motion-label">Motion on</span></button>
-        <a class="scroll-link" href="#connect">There’s more to us <span class="scroll-line" aria-hidden="true"></span></a>
-        <span class="hero-caption">Open minds. Open possibilities.</span>
+        <a class="scroll-link" href="#connect">Meet the community <span class="scroll-line" aria-hidden="true"></span></a>
+        <span class="hero-caption">Drag the logo. Follow your curiosity.</span>
       </div>
     </section>
 
     <section class="intro-section" id="connect" aria-labelledby="intro-title">
-      <div class="section-eyebrow"><span class="color-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Good things start with a connection.</span></div>
-      <h2 id="intro-title">Your curiosity.<br>Our <span class="serif-word">common ground.</span></h2>
-      <div class="intro-bottom"><span class="small-brand">GDGoC · CTU</span><p>A place to meet people who see possibilities, turn a “what if” into a “let’s try,” and learn something along the way. Bring your questions. Bring your ideas. Start here.</p></div>
+      <div class="section-eyebrow"><span class="color-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Built around people.</span></div>
+      <h2 id="intro-title">Your curiosity.<br>Our <span class="accent-word">common ground.</span></h2>
+      <div class="intro-bottom"><p class="intro-note">Learn together.<br>Make something that matters.</p><p>A place to meet curious people, turn “what if” into “let’s try,” and learn by making. Bring your questions. Bring your ideas. We’ll build from there.</p></div>
     </section>
 
     <section class="mindset-section" id="mindset" aria-label="Our mindset">
-      <div class="mindset-heading"><span>Three words. A world of possibilities.</span><span>The mindset</span></div>
+      <div class="mindset-heading"><div><span class="section-eyebrow">The mindset</span><h2>Three words.<br>One shared direction.</h2></div><p>From the first conversation to something that makes a difference.</p></div>
       <article class="mindset-row" id="connect-mindset" data-color="blue">
-        <div class="mindset-word"><span class="word-symbol connect-symbol" aria-hidden="true"></span><h2>Connect<span>.</span></h2></div>
-        <div class="mindset-description"><h3>Find your kind of curious.</h3><p>Different backgrounds. Shared energy. Make space for conversations, new perspectives, and the people you haven’t met yet.</p></div>
+        <div class="mindset-word"><span class="word-symbol connect-symbol" aria-hidden="true"></span><h3>Connect<span>.</span></h3></div>
+        <div class="mindset-description"><p class="mindset-lead">Find your kind of curious.</p><p>Different backgrounds. Shared energy. Make space for conversations, new perspectives, and the people you haven’t met yet.</p></div>
       </article>
       <article class="mindset-row" id="build" data-color="red">
-        <div class="mindset-word"><span class="word-symbol build-symbol" aria-hidden="true"></span><h2>Build<span>.</span></h2></div>
-        <div class="mindset-description"><h3>Ideas are just the beginning.</h3><p>Explore, experiment, and make something together. Learn by doing, share what you discover, and keep moving forward.</p></div>
+        <div class="mindset-word"><span class="word-symbol build-symbol" aria-hidden="true"></span><h3>Build<span>.</span></h3></div>
+        <div class="mindset-description"><p class="mindset-lead">Ideas are just the beginning.</p><p>Explore, experiment, and make something together. Learn by doing, share what you discover, and keep moving forward.</p></div>
       </article>
       <article class="mindset-row" id="impact" data-color="green">
-        <div class="mindset-word"><span class="word-symbol impact-symbol" aria-hidden="true"></span><h2>Impact<span>.</span></h2></div>
-        <div class="mindset-description"><h3>Make it mean something.</h3><p>Take what you learn beyond the screen. Start with a real problem, build with purpose, and create a little positive change.</p></div>
+        <div class="mindset-word"><span class="word-symbol impact-symbol" aria-hidden="true"></span><h3>Impact<span>.</span></h3></div>
+        <div class="mindset-description"><p class="mindset-lead">Make it mean something.</p><p>Take what you learn beyond the screen. Start with a real problem, build with purpose, and create a little positive change.</p></div>
       </article>
     </section>
 
     <footer class="site-footer">
-      <div class="footer-top"><img src="assets/logo.svg" width="92" height="54" alt="GDGoC four-color logo"><p>It starts with us.<br><span>It grows with you.</span></p></div>
+      <div class="footer-top"><div class="footer-brand"><span class="footer-mark"><img src="assets/logo.svg" width="80" height="46" alt="GDGoC four-color logo"></span><span>Google Developer Groups<br>on Campus · CTU</span></div><p>It starts with us.<br><span>It grows with you.</span></p></div>
       <div class="footer-bottom"><span>GDGoC · CTU</span><a href="#top">Back to the beginning</a><span>Connect. Build. Impact.</span></div>
     </footer>
   </main>
