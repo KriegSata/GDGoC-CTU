@@ -41,7 +41,6 @@ assert.deepEqual(logo.children.map(piece => piece.name), ['red', 'yellow', 'blue
 const geometries = new Set();
 logo.traverse(mesh => {
   if (!mesh.isMesh) return;
-  assert(mesh.castShadow && mesh.receiveShadow, 'Every logo surface must interact with light');
   geometries.add(mesh.geometry);
   if (mesh.name.endsWith('-body')) assert.equal(mesh.geometry.parameters.options.depth, .85);
   if (mesh.name.endsWith('-face')) assert(mesh.material.isMeshPhysicalMaterial);
@@ -58,4 +57,4 @@ logo.updateMatrixWorld(true);
 const bounds = new THREE.Box3().setFromObject(logo);
 assert(bounds.max.x - bounds.min.x > 6, 'Preserve the full developer mark');
 assert(bounds.max.z - bounds.min.z > 1.2, 'Preserve the increased sidewall thickness and inset face layers');
-console.log('Passed: assets, navigation, pointer and scroll behavior, and four extruded 3D pieces with valid geometry, physical materials, and shadows.');
+console.log('Passed: assets, navigation, pointer and scroll behavior, and four extruded 3D pieces with valid geometry and physical materials.');

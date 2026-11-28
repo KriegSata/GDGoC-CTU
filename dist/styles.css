@@ -62,20 +62,10 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
 .webgl-ready .logo-canvas { opacity: var(--logo-opacity); cursor: grab; }
 .webgl-ready .logo-fallback { visibility: hidden; }
 .is-dragging .logo-canvas { cursor: grabbing; }
-.scene-controls { position: absolute; z-index: 3; bottom: 1rem; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; pointer-events: none; }
-.scene-controls button { pointer-events: auto; min-height: 44px; padding: .65rem 1rem; border: 1px solid #20212424; border-radius: 999px; background: #fffffff2; cursor: pointer; font-size: .8125rem; display: flex; gap: .7rem; align-items: center; }
-.scene-controls button:hover { border-color: var(--blue); color: #295da9; }
-.scene-controls button[aria-pressed=true] { background: var(--ink); color: white; }
-.scene-hint { position: absolute; left: 0; font-size: .75rem; color: var(--muted); }
-.scene-controls { visibility: hidden; }
-.hero-stage:has(.webgl-ready) .scene-controls { visibility: visible; }
-.hero-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 1rem; border-top: 1px solid #2021241c; padding-top: 1rem; font-size: .875rem; }
-.scene-status { justify-self: start; min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; background: #ffffffd9; border: 1px solid var(--line); border-radius: 999px; }
-.motion-icon { display: flex; align-items: center; gap: 2px; height: 14px; }
-.motion-icon i { width: 2px; height: 6px; background: var(--ink); animation: equalizer 1s ease-in-out infinite alternate; }
-.motion-icon i:nth-child(2) { height: 14px; animation-delay: .3s; }
-.motion-icon i:nth-child(3) { height: 9px; animation-delay: .6s; }
-.scroll-link { justify-self: center; min-height: 44px; display: flex; align-items: center; gap: .8rem; white-space: nowrap; }
+.scene-hint { position: absolute; z-index: 3; bottom: 1rem; left: 0; font-size: .75rem; color: var(--muted); pointer-events: none; visibility: hidden; }
+.hero-stage:has(.webgl-ready) .scene-hint { visibility: visible; }
+.hero-bottom { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1rem; border-top: 1px solid #2021241c; padding-top: 1rem; font-size: .875rem; }
+.scroll-link { justify-self: start; min-height: 44px; display: flex; align-items: center; gap: .8rem; white-space: nowrap; }
 .scroll-link:hover { color: #295da9; }
 .scroll-line { height: 25px; width: 16px; border: 1px solid #9aa0a6; border-radius: 10px; position: relative; }
 .scroll-line::after { content: ""; position: absolute; top: 5px; left: 6px; width: 2px; height: 6px; background: currentColor; animation: scroll-tick 1.8s ease-in-out infinite; }
@@ -127,7 +117,6 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
 .footer-bottom a { color: white; padding: .45rem 0; }
 .footer-bottom a:hover { text-decoration: underline; text-underline-offset: 5px; }
 
-@keyframes equalizer { to { height: 3px; } }
 @keyframes scroll-tick { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(6px); opacity: 1; } }
 
 @media (min-width: 1600px) {
@@ -155,11 +144,9 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
   .hero-stage { min-height: 470px; padding-block: 2rem; }
   .hero-title { font-size: 19.5vw; line-height: 1.03; }
   .scene-hint { display: none; }
-  .scene-controls { bottom: .5rem; }
-  .scene-controls button { font-size: .75rem; padding-inline: .8rem; }
-  .hero-bottom { grid-template-columns: 1fr 1fr; font-size: .875rem; gap: .5rem; padding-top: .9rem; }
+  .hero-bottom { grid-template-columns: 1fr; font-size: .875rem; gap: .5rem; padding-top: .9rem; }
   .hero-caption { display: none; }
-  .scroll-link { justify-self: end; gap: .5rem; }
+  .scroll-link { justify-self: center; gap: .5rem; }
   .intro-section { margin-top: 1.5rem; padding: 2rem 1.5rem; }
   .intro-section h2 { margin-block: 2rem; font-size: clamp(2.5rem, 9vw, 3.8rem); }
   .intro-bottom { grid-template-columns: 1fr; gap: 1.25rem; }
@@ -191,7 +178,6 @@ nav { display: flex; align-items: center; gap: 2rem; font-size: .875rem; }
   .pill { padding-inline: .75rem; }
   .hero-bottom { font-size: .8125rem; }
   .scroll-line { display: none; }
-  .scene-status { padding-inline: .7rem; }
   .mindset-row { padding-inline: 1.25rem; }
   .mindset-word h3 { font-size: 2.45rem; }
 }

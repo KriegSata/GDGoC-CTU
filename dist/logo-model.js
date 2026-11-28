@@ -54,8 +54,6 @@ export function createLogo() {
       const mesh = new THREE.Mesh(geometry, surface);
       mesh.name = `${piece.name}-${name}`;
       mesh.position.z = z;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
       group.add(mesh);
     }
     logo.add(group);

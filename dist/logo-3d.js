@@ -4,8 +4,6 @@ import { createLogo } from './logo-model.js';
 const container = document.querySelector('.logo-position');
 const canvas = container.querySelector('canvas');
 const root = document.documentElement;
-const assemblyButton = document.querySelector('.assembly-toggle');
-const resetButton = document.querySelector('.scene-reset');
 
 try {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -14,8 +12,6 @@ try {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, .1, 50);
@@ -25,13 +21,6 @@ try {
 
   const key = new THREE.DirectionalLight(0xfff8ed, 2);
   key.position.set(-3, 5, 10);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.camera.left = key.shadow.camera.bottom = -5;
-  key.shadow.camera.right = key.shadow.camera.top = 5;
-  key.shadow.camera.near = .1;
-  key.shadow.camera.far = 25;
-  key.shadow.normalBias = .025;
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xc9deff, .5);
   fill.position.set(5, 0, 4);
@@ -54,12 +43,6 @@ try {
   pmrem.dispose();
   softboxGeometry.dispose();
   softboxMaterial.dispose();
-
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .09 }));
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -2.6;
-  shadow.receiveShadow = true;
-  scene.add(shadow);
 
   let frame = 0;
   let visible = true;
@@ -90,16 +73,13 @@ try {
   }
   function setExpanded(value) {
     expanded = value;
-    assemblyButton.setAttribute('aria-pressed', String(value));
-    assemblyButton.firstChild.textContent = value ? 'Bring it together ' : 'Explore the pieces ';
+    container.classList.toggle('is-expanded', value);
   }
   function clearHover() {
     hovered = null;
     hoverBroken = false;
     container.classList.remove('is-hovering', 'is-broken');
   }
-  assemblyButton.addEventListener('click', () => setExpanded(!expanded));
-  resetButton.addEventListener('click', resetView);
   function resetView() {
     rotationOffset.x = rotationOffset.y = 0;
     velocity.set(0, 0);
