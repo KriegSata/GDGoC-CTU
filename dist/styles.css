@@ -24,7 +24,8 @@
   --logo-opacity: .86;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Space Grotesk", Arial, sans-serif; -webkit-font-smoothing: antialiased; isolation: isolate; }
 body.is-starting { overflow: hidden; }
 .startup-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 2rem 1rem; background: #000; color: #fff; overflow: hidden; transition: opacity .85s cubic-bezier(.4,0,.2,1), visibility .85s; }
