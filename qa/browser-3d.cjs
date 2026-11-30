@@ -168,12 +168,13 @@ const path = require('node:path');
     await page.screenshot({ path: 'qa/expanded-scene.png' });
     await page.locator('canvas').focus();
     await page.keyboard.press('Home');
-    const brandPosition = await page.locator('.brand').boundingBox();
+    const taglinePosition = await page.locator('.brand-tagline').boundingBox();
+    assert.equal(await page.locator('a.brand').count(), 0, 'The header brand link must be removed');
     await page.mouse.wheel(0, 800);
     await page.waitForFunction(() => window.scrollY > 500);
     assert(Number(await page.evaluate(() => document.documentElement.style.getPropertyValue('--page-scroll'))) > 0, 'Background must follow page scroll');
-    assert.equal((await page.locator('.brand').boundingBox()).y, brandPosition.y, 'The brand must remain affixed to the screen while scrolling');
-    await page.locator('.brand').click();
+    assert.equal((await page.locator('.brand-tagline').boundingBox()).y, taglinePosition.y, 'The tagline must remain affixed to the screen while scrolling');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await page.waitForFunction(() => window.scrollY < 1);
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
