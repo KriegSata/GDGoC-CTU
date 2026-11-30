@@ -57,6 +57,7 @@ try {
   let visible = true;
   let contextLost = false;
   let disposed = false;
+  let sceneAnnounced = false;
   let elapsed = 0;
   let lastTime = 0;
   let drag = null;
@@ -323,6 +324,11 @@ try {
     }
     renderer.render(scene, camera);
     container.classList.add('webgl-ready');
+    container.classList.remove('webgl-unavailable');
+    if (!sceneAnnounced) {
+      sceneAnnounced = true;
+      window.dispatchEvent(new Event('logo:ready'));
+    }
     canvas.setAttribute('aria-hidden', 'false');
     if (running) frame = requestAnimationFrame(draw);
   }
@@ -367,6 +373,7 @@ try {
     canvas.setAttribute('aria-hidden', 'true');
     cancelAnimationFrame(frame);
     container.classList.remove('webgl-ready');
+    container.classList.add('webgl-unavailable');
   });
   canvas.addEventListener('webglcontextrestored', () => {
     contextLost = false;
@@ -397,5 +404,7 @@ try {
   resize();
 } catch (error) {
   container.classList.remove('webgl-ready');
+  container.classList.add('webgl-unavailable');
+  window.dispatchEvent(new Event('logo:ready'));
   console.warn('The 3D logo is unavailable; displaying the supplied brand image.', error);
 }

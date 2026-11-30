@@ -9,14 +9,21 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/space-grotesk.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script src="startup.js" defer></script>
   <script src="app.js" defer></script>
   <script src="logo-3d.js" type="module"></script>
 </head>
-<body id="top">
+<body id="top" class="is-starting">
+  <div class="startup-screen" role="status" aria-label="Loading Google Developer Groups on Campus Cebu Technological University">
+    <div class="startup-copy" aria-hidden="true">
+      <div class="startup-line"><span style="--i:0">Google</span><span style="--i:1">Developer</span><span style="--i:2">Groups</span></div>
+      <div class="startup-line startup-campus"><span style="--i:3">on</span><span style="--i:4">Campus</span></div>
+      <div class="startup-line startup-university"><span style="--i:5">Cebu</span><span style="--i:6">Technological</span><span style="--i:7">University</span></div>
+      <div class="startup-trace"></div>
+    </div>
+  </div>
+  <noscript><style>.startup-screen { display: none; } body.is-starting { overflow: auto; } .logo-fallback { visibility: visible; }</style></noscript>
   <a class="skip-link" href="#connect">Skip to content</a>
-  <header class="site-header">
-    <p class="brand-tagline">Curious minds. Shared momentum.</p>
-  </header>
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
