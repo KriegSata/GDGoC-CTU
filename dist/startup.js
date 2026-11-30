@@ -5,6 +5,14 @@ if (startup) {
   main.inert = true;
   skip.inert = true;
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  // Reveal the color only after every word has completed its entrance.
+  const wordsReady = Promise.all(Array.from(startup.querySelectorAll('.startup-line span'))
+    .flatMap(word => word.getAnimations())
+    .map(animation => animation.finished.catch(() => {})));
+  const colorReady = wordsReady.then(() => {
+    startup.classList.add('is-colored');
+    return delay(1450);
+  });
   const sceneReady = new Promise(resolve => {
     const ready = () => {
       clearTimeout(deadline);
@@ -15,7 +23,7 @@ if (startup) {
     window.addEventListener('logo:ready', ready);
     if (document.querySelector('.webgl-ready, .webgl-unavailable')) ready();
   });
-  Promise.all([delay(2900), sceneReady, Promise.race([document.fonts.ready, delay(2000)])]).then(() => {
+  Promise.all([colorReady, sceneReady, Promise.race([document.fonts.ready, delay(2000)])]).then(() => {
     startup.classList.add('is-leaving');
     startup.setAttribute('aria-hidden', 'true');
     // Keep the page locked until the curtain is fully transparent.
