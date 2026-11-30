@@ -12,6 +12,9 @@ if (startup) {
   const colorReady = wordsReady.then(() => {
     startup.classList.add('is-colored');
     return delay(1450);
+  }).then(() => {
+    startup.classList.add('is-reveal-complete');
+    window.dispatchEvent(new Event('startup:revealed'));
   });
   const sceneReady = new Promise(resolve => {
     const ready = () => {

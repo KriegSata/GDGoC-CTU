@@ -256,11 +256,19 @@ const path = require('node:path');
     assert(await fallback.locator('.logo-fallback').evaluate(el => el.complete && el.naturalWidth > 0));
     await fallback.screenshot({ path: 'qa/fallback.png' });
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    await touch.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        if (type.startsWith('webgl')) window.webglStartedAfterReveal = document.querySelector('.startup-screen')?.classList.contains('is-reveal-complete');
+        return original.call(this, type, ...args);
+      };
+    });
     await touch.goto(url);
     assert(await touch.locator('.startup-screen').isVisible());
     await touch.screenshot({ path: 'qa/startup-mobile.png' });
     await touch.locator('.startup-screen').waitFor({ state: 'detached', timeout: 12000 });
     await touch.locator('.webgl-ready').waitFor();
+    assert.equal(await touch.evaluate(() => window.webglStartedAfterReveal), true, 'WebGL initialization must wait until the text and color reveal finish');
     const touchBox = await touch.locator('canvas').boundingBox();
     const touchX = Math.round(touchBox.x + touchBox.width / 2);
     const touchY = Math.round(touchBox.y + touchBox.height / 2);

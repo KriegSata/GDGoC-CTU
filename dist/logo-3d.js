@@ -6,6 +6,13 @@ const container = document.querySelector('.logo-position');
 const canvas = container.querySelector('canvas');
 const root = document.documentElement;
 
+// Shader compilation can block the main thread. Let the opening typography
+// finish before initializing WebGL, while the black screen is still in place.
+const startupScreen = document.querySelector('.startup-screen');
+if (startupScreen && !startupScreen.classList.contains('is-reveal-complete')) {
+  await new Promise(resolve => window.addEventListener('startup:revealed', resolve, { once: true }));
+}
+
 try {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setClearColor(0, 0);
