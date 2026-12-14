@@ -19,3 +19,5 @@ Typography uses the locally served Space Grotesk variable font. Its SIL Open Fon
 Run the interaction and asset checks with `node check.mjs`.
 
 Browser regressions use Playwright: `node qa/browser-3d.cjs`. Set `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` when using an existing Playwright/browser installation. These checks include mouse, keyboard, touch, and continued animation and parallax when reduced motion is requested or changed at runtime.
+
+GitHub Pages deploys `dist` automatically when site files change on `main`. The production site is at <https://kriegSata.github.io/GDGoC-CTU/>.
