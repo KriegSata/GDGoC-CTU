@@ -8,6 +8,9 @@ const root = document.documentElement;
 
 // Shader compilation can block the main thread. Let the opening typography
 // finish before initializing WebGL, while the black screen is still in place.
+// All static imports (three.js etc.) have loaded by now; report to the loader.
+window.__logoModulesLoaded = true;
+window.dispatchEvent(new Event('logo:modules'));
 const startupScreen = document.querySelector('.startup-screen');
 if (startupScreen && !startupScreen.classList.contains('is-reveal-complete')) {
   await new Promise(resolve => window.addEventListener('startup:revealed', resolve, { once: true }));
